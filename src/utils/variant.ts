@@ -3,6 +3,44 @@ import { getColorHex } from "./color";
 
 export const DEFAULT_SIZES = ["S", "M", "L", "XL"];
 
+export function getFabricComposition(product: ShopifyProduct | null | undefined): string {
+  if (!product) return "";
+
+  const handle = product.handle?.toLowerCase() || "";
+  const title = product.title?.toLowerCase() || "";
+  const productType = product.productType?.toLowerCase() || "";
+  const tags = product.tags?.map((tag) => tag.toLowerCase()) || [];
+  const description = product.description?.toLowerCase() || "";
+  const categoryText = `${handle} ${title} ${productType} ${tags.join(" ")} ${description}`.replaceAll("-", " ");
+
+  if (/\btrousers?\b/.test(categoryText)) {
+    return "40% linen and 60% cotton";
+  }
+
+  if (categoryText.includes("cuban collar")) {
+    return "40% linen and 60% cotton";
+  }
+
+  if (
+    categoryText.includes("pure linen") ||
+    categoryText.includes("100% linen")
+  ) {
+    return "100% linen";
+  }
+
+  if (
+    categoryText.includes("linen blend") ||
+    categoryText.includes("lyocell")
+  ) {
+    return "80% linen and 20% lyocell";
+  }
+
+  if (/\bshirts?\b/.test(categoryText)) {
+    return "80% linen and 20% lyocell";
+  }
+
+  return "";
+}
 /**
  * Checks whether an option name corresponds to a color/colour attribute.
  */

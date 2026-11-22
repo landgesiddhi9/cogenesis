@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { getAllPolicies, type PolicyKey, type ShopifyPolicy } from "../services/policy.service";
+import { fetchShopifyPolicies, type PolicyKey, type ShopifyPolicy } from "../services/policy.service";
 
 // ── Policy navigation config ────────────────────────────────────────────────
 const POLICY_NAV: { key: PolicyKey; label: string; route: string; subtitle: string }[] = [
@@ -70,27 +70,32 @@ const PolicyPage = ({ policyKey }: PolicyPageProps) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Fetch all policies once so nav switches are instant
+  // Load all policies once so sidebar navigation stays immediate.
   useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError(null);
+    let active = true;
 
-    getAllPolicies()
-      .then((data) => {
-        if (!cancelled) setPolicies(data as Record<PolicyKey, ShopifyPolicy | null>);
+    fetchShopifyPolicies()
+      .then((result) => {
+        if (active) setPolicies(result);
       })
-      .catch(() => {
-        if (!cancelled) setError("Unable to load policies. Please try again later.");
+      .catch((fetchError: unknown) => {
+        if (!active) return;
+        setError(
+          fetchError instanceof Error
+            ? fetchError.message
+            : "Unable to load policies. Please try again later.",
+        );
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (active) setLoading(false);
       });
 
-    return () => { cancelled = true; };
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const activePolicy = policies[policyKey];
+  const activePolicy = policies[policyKey]?.body.trim() ? policies[policyKey] : null;
   const activeMeta = POLICY_NAV.find((n) => n.key === policyKey)!;
 
   // Scroll to top when policyKey changes
@@ -108,7 +113,7 @@ const PolicyPage = ({ policyKey }: PolicyPageProps) => {
             {loading ? (
               <span className="inline-block h-10 w-72 bg-[#e4ddd4] rounded animate-pulse" />
             ) : (
-              activeMeta.label
+              activePolicy?.title.trim() || activeMeta.label
             )}
           </h1>
           {/* Subtitle */}
@@ -166,7 +171,7 @@ const PolicyPage = ({ policyKey }: PolicyPageProps) => {
             {loading && <PolicySkeleton />}
 
             {/* Error */}
-            {!loading && error && (
+            {!loading && error && !activePolicy && (
               <div className="py-20 text-center">
                 <p className="font-sans text-[13px] text-[#9a9080] leading-relaxed">{error}</p>
                 <button
@@ -190,7 +195,7 @@ const PolicyPage = ({ policyKey }: PolicyPageProps) => {
             )}
 
             {/* Content */}
-            {!loading && !error && activePolicy && (
+            {!loading && activePolicy && (
               <article>
                 {/* Shopify HTML body */}
                 <div

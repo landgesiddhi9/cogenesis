@@ -107,3 +107,4 @@ export interface ShopifyApiPage {
     description?: string | null;
   } | null;
 }
+

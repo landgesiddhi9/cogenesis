@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import { getSession, clearSession } from "../utils/auth";
+import { logoutFromShopify } from "../utils/shopifyAuth";
 
 // ── Single menu row ───────────────────────────────────────────────────────────
 const MenuRow = ({
@@ -68,6 +69,13 @@ const AccountPage = () => {
     session.name.charAt(0).toUpperCase() + session.name.slice(1).toLowerCase();
 
   const handleSignOut = () => {
+    if (session.provider === "shopify") {
+      logoutFromShopify().catch(() => {
+        clearSession();
+        window.location.assign("https://cogenesis.in/");
+      });
+      return;
+    }
     clearSession();
     navigate("/");
   };

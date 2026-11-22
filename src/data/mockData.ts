@@ -201,7 +201,7 @@ export const mockReturns: ReturnRequest[] = [
     orderId: "COG-1024",
     orderDate: "2026-06-15",
     total: 2999,
-    reason: "Size不合适 — item too large",
+    reason: "Size unsuitable — item too large",
     status: "approved",
     pickupDate: "2026-06-22",
     items: [

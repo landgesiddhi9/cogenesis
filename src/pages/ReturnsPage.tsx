@@ -1,3 +1,4 @@
+import { getSession } from "../utils/auth";
 import { mockReturns } from "../data/mockData";
 import type { ReturnRequest } from "../types";
 
@@ -102,7 +103,8 @@ const ReturnCard = ({ ret }: { ret: ReturnRequest }) => {
 };
 
 const ReturnsPage = () => {
-  const returns = mockReturns;
+  const session = getSession();
+  const returns = session?.provider === "mock" ? mockReturns : [];
 
   return (
     <main className="bg-ivory min-h-[100svh] pb-16">
