@@ -8,12 +8,11 @@ import {
   GET_SHOPIFY_PAGE_QUERY,
   type GetShopifyPageResponse,
   type GetShopifyPageVariables,
-  type ShopifyPage,
 } from "../graphql/queries/getShopifyPage";
-import type { ShopifyPage as ShopifyPageModel } from "../types";
+import type { ShopifyPage } from "../types";
 
 export interface PageServiceResult {
-  page: ShopifyPageModel | null;
+  page: ShopifyPage | null;
 }
 
 export type { ShopifyPage };
@@ -37,7 +36,7 @@ export async function getPageByHandle(
     return { page: null };
   }
 
-  const page: ShopifyPageModel = {
+  const page: ShopifyPage = {
     id: data.page.id,
     title: data.page.title,
     handle: data.page.handle,
