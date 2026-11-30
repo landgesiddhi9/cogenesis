@@ -127,7 +127,7 @@ const ImageGallery = ({
 
       {/* Alternate Views / Thumbnail Strip */}
       {allImages.length > 1 && (
-        <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 gap-3 pt-2">
+        <div className="flex flex-nowrap gap-2 pt-2 sm:grid sm:grid-cols-5 sm:gap-3 md:grid-cols-6">
           {allImages.map((url, idx) => {
             const isCurrent = url === activeImage;
             return (
@@ -135,7 +135,7 @@ const ImageGallery = ({
                 key={url + idx}
                 type="button"
                 onClick={() => setActiveImage(url)}
-                className={`relative aspect-[3/4] bg-stone/5 overflow-hidden transition-all duration-200 rounded-sm ${
+                className={`relative aspect-[3/4] min-w-0 flex-1 bg-stone/5 overflow-hidden transition-all duration-200 rounded-sm sm:flex-none ${
                   isCurrent
                     ? "ring-2 ring-charcoal ring-offset-2 opacity-100 scale-100 shadow-sm"
                     : "opacity-60 hover:opacity-100 border border-stone/20"

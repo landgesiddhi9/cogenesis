@@ -3,7 +3,7 @@ import HomepageProductLink from './HomepageProductLink';
 const Section5Banner = () => {
   return (
     <section
-      className="w-full bg-ivory py-16 border-t border-[#431C1C]/10"
+      className="homepage-section5 w-full bg-ivory py-16 border-t border-[#431C1C]/10"
       style={{ paddingLeft: '40px', paddingRight: '40px' }}
     >
       <HomepageProductLink productKey="section5">

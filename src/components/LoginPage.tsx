@@ -450,7 +450,7 @@ const LoginPage: React.FC = () => {
   // STATE 4 ─ Create Account
   const renderCreate = () => (
     <>
-      <h1 className="text-[22px] font-light leading-[1.15] tracking-[-0.02em] text-[#111] text-center mb-6">
+      <h1 className="font-serif text-[22px] font-light leading-[1.15] tracking-[-0.02em] text-[#111] text-center mb-6">
         Create Account
       </h1>
 
@@ -531,7 +531,7 @@ const LoginPage: React.FC = () => {
       <button
         type="button"
         onClick={handleCreateAccount}
-        className="w-full h-[40px] border border-[#111] bg-white text-[#111] text-[11px] font-medium uppercase tracking-[0.12em] hover:bg-[#111] hover:text-white transition-colors duration-200 mt-12 mb-2"
+        className="font-serif w-full h-[40px] border border-[#111] bg-white text-[#111] text-[11px] font-medium uppercase tracking-[0.12em] hover:bg-[#111] hover:text-white transition-colors duration-200 mt-12 mb-2"
       >
         Create Account
       </button>

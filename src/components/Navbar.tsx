@@ -175,15 +175,15 @@ const Navbar = () => {
             {/* Center logo - monogram + wordmark */}
             <a
               href="/"
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-60 flex items-center gap-1"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-60 flex items-center gap-0 md:gap-1"
               id="navbar-logo"
             >
               <img
                 src="/images/Monogram.png"
                 alt="Cogenesis Monogram"
-                className="h-[50px] md:h-[58px] w-auto object-contain shrink-0 logo-monogram"
+                className="hidden md:block h-[50px] md:h-[58px] w-auto object-contain shrink-0 logo-monogram"
               />
-              <div className="logo-wordmark w-[155px] md:w-[180px] h-[26px] md:h-[30px] overflow-hidden flex-shrink-0 -ml-5">
+              <div className="logo-wordmark w-[155px] md:w-[180px] h-[26px] md:h-[30px] overflow-hidden flex-shrink-0 ml-0 md:-ml-5">
                 <img
                   src="/images/logo.png"
                   alt="COGENESIS"

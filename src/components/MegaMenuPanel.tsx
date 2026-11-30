@@ -92,7 +92,11 @@ const MegaMenuPanel = ({ isOpen, onClose, activeCategory }: MegaMenuPanelProps) 
     setHoveredLink(null);
     if (imageTimerRef.current) clearTimeout(imageTimerRef.current);
     setPrevPreviewImage(previewImage);
-    setPreviewImage(DEFAULT_IMAGES[cat]);
+    setPreviewImage(
+      cat === "men"
+        ? LINKS.men.find((link) => link.label === "View All")?.image ?? DEFAULT_IMAGES[cat]
+        : DEFAULT_IMAGES[cat],
+    );
     requestAnimationFrame(() => setImageFading(true));
     imageTimerRef.current = setTimeout(() => {
       setPrevPreviewImage(null);

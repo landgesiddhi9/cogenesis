@@ -287,7 +287,7 @@ const CartPage = () => {
         <>
           {/* ── Filled cart ─────────────────────────────────────────────── */}
           <div className="px-10 md:px-16 py-8">
-            <h1 className="font-sans text-[15px] font-bold uppercase tracking-[0.22em] text-[#111] mb-8">
+            <h1 className="font-serif text-[15px] font-bold uppercase tracking-[0.22em] text-[#111] mb-8">
               Shopping Bag ({cart.totalQuantity})
             </h1>
 
@@ -389,7 +389,7 @@ const CartPage = () => {
               {/* Order summary */}
               <div className="w-full lg:w-80">
                 <div className="bg-ivory p-6">
-                  <h2 className="font-sans text-[12px] font-semibold uppercase tracking-[0.15em] text-[#111] mb-5">
+                  <h2 className="font-serif text-[12px] font-semibold uppercase tracking-[0.15em] text-[#111] mb-5">
                     Order Summary
                   </h2>
                   <div className="space-y-3">
@@ -439,7 +439,7 @@ const CartPage = () => {
           {/* ── Hero empty-state message ────────────────────────────────── */}
           <div className="flex flex-col items-center justify-center text-center px-6 flex-1 py-16 md:py-28">
             <div className="max-w-md">
-              <h1 className="font-sans text-[15px] font-bold uppercase tracking-[0.22em] text-[#111] mb-8">
+              <h1 className="font-serif text-[15px] font-bold uppercase tracking-[0.22em] text-[#111] mb-8">
                 Your Shopping Bag Is Empty
               </h1>
               <p className="font-sans text-[14px] text-[#777] tracking-[0.02em] mb-12 max-w-sm mx-auto">
@@ -462,7 +462,7 @@ const CartPage = () => {
       {/* ── May Interest You strip ──────────────────────────────────────────── */}
       <section className="px-10 md:px-16">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="font-sans text-[13px] font-semibold uppercase text-[#111]">
+          <h2 className="font-serif text-[13px] font-semibold uppercase text-[#111]">
             May Interest You
           </h2>
           <div className="flex items-center gap-5">

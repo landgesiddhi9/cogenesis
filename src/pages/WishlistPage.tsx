@@ -126,7 +126,7 @@ const WishlistPage = () => {
       <main className="bg-ivory min-h-[100svh] pb-24 flex flex-col">
         <div className="h-14 md:h-16" />
         <header className="px-10 md:px-16 pt-6 md:pt-8 pb-8">
-          <h1 className="font-sans text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111]">
+          <h1 className="font-serif text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111]">
             My Wishlist
           </h1>
         </header>
@@ -146,7 +146,7 @@ const WishlistPage = () => {
 
       {/* ── Page title ──────────────────────────────────────────────────────── */}
       <header className="px-10 md:px-16 pt-6 md:pt-8 pb-8">
-        <h1 className="font-sans text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111]">
+        <h1 className="font-serif text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111]">
           My Wishlist
         </h1>
       </header>
@@ -159,7 +159,7 @@ const WishlistPage = () => {
                      pt-10 pb-16 md:pt-14 md:pb-24 px-6"
           aria-label="Empty wishlist"
         >
-          <h2 className="font-sans text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111] mb-7">
+          <h2 className="font-serif text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111] mb-7">
             Your Wishlist Is Empty
           </h2>
           <ul className="space-y-3 list-none p-0">
@@ -195,7 +195,7 @@ const WishlistPage = () => {
       <section className="px-10 md:px-16 mt-2 md:mt-4" aria-label="Popular right now">
         {/* Section header + arrow controls */}
         <div className="flex items-center justify-between mb-5">
-          <h2 className="font-sans text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111]">
+          <h2 className="font-serif text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111]">
             Popular Right Now
           </h2>
           <div className="flex items-center gap-5">

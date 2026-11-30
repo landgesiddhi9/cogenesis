@@ -1019,3 +1019,93 @@ html::-webkit-scrollbar {
     z-index: 1;
     animation-name: productImageExitPrevious;
 }
+
+@media (max-width: 767px) {
+    .section-hero,
+    .section-hero .media-fill,
+    .section-hero .media-fill img {
+        width: 100%;
+        padding: 0;
+    }
+
+    .section-hero .media-fill img {
+        object-position: 70% center;
+    }
+
+    .homepage-mobile-section {
+        padding: 16px !important;
+    }
+
+    .homepage-mobile-section > div {
+        max-width: none !important;
+        width: 100%;
+        margin: 0 !important;
+    }
+
+    .homepage-section2 > div,
+    .homepage-section4 > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px !important;
+    }
+
+    .homepage-section3 > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        padding: 16px !important;
+    }
+
+    .homepage-section5 {
+        padding: 16px !important;
+    }
+
+    .homepage-section5 > a,
+    .homepage-section5 > div {
+        display: block;
+        width: 100%;
+    }
+
+    .homepage-section5 [class*="relative"] {
+        max-width: none !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 0;
+        aspect-ratio: 1150 / 1724;
+        margin: 0 !important;
+    }
+
+    .homepage-section5 img {
+        object-position: 65% center;
+    }
+}
+
+.footer-dropdown-font :where(p, a, button, input, label, li, span) {
+    font-family: 'Cormorant Garamond', 'Georgia', serif;
+}
+
+.footer-dropdown-font :where(p, li) {
+    font-size: 15px;
+}
+
+.footer-dropdown-font :where(a, button, input, label) {
+    font-size: 15px;
+}
+
+@media (min-width: 768px) {
+    .footer-dropdown-font :where(p, li) {
+        font-size: 17px;
+    }
+
+    .footer-dropdown-font :where(a, button, input, label) {
+        font-size: 17px;
+    }
+}
+
+.footer-dropdown-font .footer-copyright {
+    font-size: 13.5px;
+}
+
+@media (min-width: 768px) {
+    .footer-dropdown-font .footer-copyright {
+        font-size: 15.3px;
+    }
+}

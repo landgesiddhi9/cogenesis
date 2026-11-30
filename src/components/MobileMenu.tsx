@@ -42,6 +42,12 @@ const SECTIONS: AccordionSection[] = [
   },
 ];
 
+const CATEGORY_PREVIEW_IMAGES: Record<string, string> = {
+  men: "/images/view%20all%20dropdown.jpg",
+  women: "/images/dropdown women.png",
+  fabric: "/images/dropdown linen.jpg?v=2",
+};
+
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
 const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
@@ -137,6 +143,14 @@ const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
             </span>
           )}
         </button>
+      </div>
+
+      <div className="h-[65vh] min-h-[65vh] shrink-0 overflow-hidden bg-[#EDE4D6]">
+        <img
+          src={CATEGORY_PREVIEW_IMAGES[expandedSection ?? "men"]}
+          alt={`${(expandedSection ?? "men").toUpperCase()} category preview`}
+          className="h-full w-full object-cover object-top"
+        />
       </div>
 
       {/* Accordion sections */}
