@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -130,9 +130,14 @@ const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
             <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
           </svg>
         </button>
-        <span className="text-base font-light tracking-[0.15em] text-[#4A2E2A]" style={{ fontFamily: "'Cormorant Garamond', 'Georgia', serif" }}>
+        <Link
+          to="/"
+          onClick={onClose}
+          className="text-base font-light tracking-[0.15em] text-[#4A2E2A] no-underline"
+          style={{ fontFamily: "'Cormorant Garamond', 'Georgia', serif" }}
+        >
           COGENESIS
-        </span>
+        </Link>
         <button onClick={() => { navigate("/cart"); onClose(); }} className="p-1 -mr-1 relative text-[#4A2E2A]" aria-label={`Shopping bag${cartCount > 0 ? `, ${cartCount} items` : ""}`}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 01-8 0" />
@@ -145,23 +150,23 @@ const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
         </button>
       </div>
 
-      <div className="h-[65vh] min-h-[65vh] shrink-0 overflow-hidden bg-[#EDE4D6]">
+      <div className="h-[44dvh] min-h-[220px] max-h-[360px] shrink-0 bg-[#EDE4D6] px-4 pt-3 pb-2 flex items-center justify-center">
         <img
           src={CATEGORY_PREVIEW_IMAGES[expandedSection ?? "men"]}
           alt={`${(expandedSection ?? "men").toUpperCase()} category preview`}
-          className="h-full w-full object-cover object-top"
+          className="h-full w-full object-contain"
         />
       </div>
 
       {/* Accordion sections */}
-      <div className="flex-1 overflow-y-auto px-6 pt-6 pb-8">
+      <div className="flex-1 overflow-y-auto flex flex-col justify-evenly px-6 pt-2 pb-3">
         {SECTIONS.map((section) => {
           const isExpanded = expandedSection === section.key;
           return (
             <div key={section.key} className="border-b border-[#E7E2DA]">
               <button
                 onClick={() => toggleSection(section.key)}
-                className="flex items-center justify-between w-full py-5 text-left"
+                className="flex items-center justify-between w-full py-3 text-left"
               >
                 <span className="font-serif text-[17px] font-medium tracking-[0.18em] text-[#4A2E2A] uppercase" style={{ fontFamily: "'Cormorant Garamond', 'Georgia', serif" }}>
                   {section.label}
