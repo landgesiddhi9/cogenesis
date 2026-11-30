@@ -14,17 +14,17 @@ const ProductStrip = () => {
     <section
       ref={ref}
       id="product-collection"
-      className="w-full bg-ivory py-16 border-t border-[#431C1C]/10"
+      className="homepage-mobile-section homepage-section3 w-full bg-ivory py-16 border-t border-[#431C1C]/10"
       style={{ paddingLeft: 0, paddingRight: 0 }}
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 w-full gap-0">
+      <div className="grid grid-cols-1 md:grid-cols-3 w-full gap-0 p-4 md:p-5 lg:p-6">
         {sectionImages.map((img, i) => (
           <HomepageProductLink
             key={img.src}
             productKey="section3"
           >
             <div
-              className={`aspect-[1150/1724] overflow-hidden transition-all duration-1000 ease-out ${
+              className={`aspect-[1150/1724] w-full overflow-hidden transition-all duration-1000 ease-out ${
                 isInView
                   ? "opacity-100 translate-y-0"
                   : "opacity-0 translate-y-8"

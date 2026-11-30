@@ -12,12 +12,12 @@ const Section4 = () => {
   return (
     <section
       ref={ref}
-      className="w-full bg-ivory py-16 border-t border-[#431C1C]/10"
+      className="homepage-mobile-section homepage-section4 w-full bg-ivory py-16 border-t border-[#431C1C]/10"
       style={{ paddingLeft: '40px', paddingRight: '40px' }}
     >
       <div
         className="grid grid-cols-1 md:grid-cols-2 w-full"
-        style={{ maxWidth: '900px', margin: '0 auto', gap: '36px' }}
+        style={{ maxWidth: '1026px', margin: '0 auto', gap: '36px' }}
       >
         {section4Images.map((img, i) => (
           <HomepageProductLink

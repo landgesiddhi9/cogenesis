@@ -88,7 +88,7 @@ const Footer = () => {
           : "";
 
   return (
-    <footer className="bg-ivory border-t border-[#E7E2DA]" id="site-footer">
+    <footer className="footer-dropdown-font bg-ivory border-t border-[#E7E2DA]" id="site-footer">
       {/* ── Mobile footer ── */}
       <div className="md:hidden px-5 pt-4 pb-3">
         {/* Newsletter */}
@@ -128,8 +128,8 @@ const Footer = () => {
           </button>
         </form>
         <p className="mt-2 mb-5 font-sans text-[10px] leading-4 text-[#7a7260]">
-          By subscribing you agree to receive marketing emails. Unsubscribe
-          anytime.
+          By subscribing you agree to receive marketing emails.
+          <span className="block mt-[3px]">Unsubscribe anytime.</span>
         </p>
         <p
           aria-live="polite"
@@ -285,7 +285,7 @@ const Footer = () => {
           <div className="flex justify-center mb-1.5">
             <img src={allPaymentIcons} alt="Accepted payment methods" className="h-[27px] w-auto" />
           </div>
-          <p className="font-sans text-[10px] tracking-[0.15em] uppercase text-[#a09882] text-center">
+          <p className="footer-copyright font-sans text-[10px] tracking-[0.15em] uppercase text-[#a09882] text-center">
             &copy; {new Date().getFullYear()} Cogenesis. All rights reserved.
           </p>
         </div>
@@ -361,7 +361,7 @@ const Footer = () => {
                 </form>
                 <p className="mt-2 font-sans text-[10px] leading-4 text-[#7a7260]">
                   By subscribing you agree to receive marketing emails.
-                  Unsubscribe anytime.
+                  <span className="block mt-[3px]">Unsubscribe anytime.</span>
                 </p>
                 <p
                   aria-live="polite"
@@ -599,7 +599,7 @@ const Footer = () => {
             <div className="flex items-center justify-center mb-3">
               <img src={allPaymentIcons} alt="Accepted payment methods" className="h-8 w-auto" />
             </div>
-            <p className="font-sans text-[11px] tracking-[0.15em] uppercase text-[#a09882] text-center">
+            <p className="footer-copyright font-sans text-[11px] tracking-[0.15em] uppercase text-[#a09882] text-center">
               &copy; {new Date().getFullYear()} Cogenesis. All rights reserved.
             </p>
           </div>

@@ -180,7 +180,7 @@ const SearchPage = () => {
 
         {/* Heading */}
         <div className="mt-6">
-          <h2 className="text-[13px] uppercase tracking-[0.3em] font-semibold text-stone">
+          <h2 className="font-serif text-[13px] uppercase tracking-[0.3em] font-semibold text-stone">
             {showNoResults ? 'No results found' : showError ? 'Search error' : loading ? 'Searching...' : showInitial ? 'May interest you' : `Results (${results.length})`}
           </h2>
         </div>
