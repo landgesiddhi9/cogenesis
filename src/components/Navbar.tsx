@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import SearchOverlay from "./SearchOverlay";
 import MegaMenuPanel from "./MegaMenuPanel";
 import MobileMenu from "./MobileMenu";
@@ -173,8 +173,9 @@ const Navbar = () => {
             <div className="md:hidden w-[34px]" />
 
             {/* Center logo - monogram + wordmark */}
-            <a
-              href="/"
+            <Link
+              to="/"
+              onClick={closeMenu}
               className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-60 flex items-center gap-0 md:gap-1"
               id="navbar-logo"
             >
@@ -190,7 +191,7 @@ const Navbar = () => {
                   style={{ width: "100%", height: "100%", objectFit: "cover" }}
                 />
               </div>
-            </a>
+            </Link>
 
             {/* Right-side icons — cherry-pick active-state version */}
             <div className="hidden md:flex items-center gap-[5px] md:gap-[10px] text-charcoal transition-opacity duration-300 opacity-100">

@@ -150,6 +150,18 @@ body {
     min-height: 100svh;
 }
 
+@media (max-width: 767px) {
+    #navbar-logo > .logo-monogram {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) {
+    #navbar-logo > .logo-monogram {
+        display: block !important;
+    }
+}
+
 #root {
     min-height: 100svh;
 }
