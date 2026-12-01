@@ -16,7 +16,7 @@ const BrandStorySplitSection = () => {
         style={{ gap: 0 }}
       >
         <div className="flex items-center justify-center bg-[#FAFAFA] px-6 py-10 md:px-8 md:py-3 lg:px-12">
-          <div className="w-full max-w-[520px] text-center">
+          <div className="w-full max-w-[520px] border border-[#261317]/15 p-6 text-center md:border-0 md:p-0">
             <h1
               className="mb-6 text-[28px] leading-[1.15] tracking-[0.16em] text-[#431C1C] md:mb-8 md:text-[38px] lg:text-[clamp(38px,3.35vw,48px)]"
               style={{ fontFamily: 'var(--font-display)', fontWeight: 500 }}

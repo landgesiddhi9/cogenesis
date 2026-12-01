@@ -1044,6 +1044,13 @@ html::-webkit-scrollbar {
         object-position: 70% center;
     }
 
+    .homepage-hero .media-fill img {
+        object-position: 52% center;
+        transform: scale(1.25);
+        transform-origin: center center;
+        transition: none;
+    }
+
     .homepage-mobile-section {
         padding: 16px !important;
     }
@@ -1086,7 +1093,7 @@ html::-webkit-scrollbar {
     }
 
     .homepage-section5 img {
-        object-position: 65% center;
+        object-position: 32% center;
     }
 }
 
