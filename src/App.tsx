@@ -68,7 +68,7 @@ function App() {
             path="/"
             element={
               <>
-                <Hero linkToMappedProduct />
+                <Hero linkToMappedProduct homepageHero />
                 <DualImageSection />
                 <ProductStrip />
                 <Section4 />

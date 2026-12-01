@@ -9,9 +9,14 @@ import {
 type HeroProps = {
   overlay?: React.ReactNode;
   linkToMappedProduct?: boolean;
+  homepageHero?: boolean;
 };
 
-const Hero: React.FC<HeroProps> = ({ overlay, linkToMappedProduct = false }) => {
+const Hero: React.FC<HeroProps> = ({
+  overlay,
+  linkToMappedProduct = false,
+  homepageHero = false,
+}) => {
   const { ref, isInView } = useInView({ threshold: 0.2 });
   const navigate = useNavigate();
   const productHandle = useHomepageProductHandle(
@@ -29,9 +34,15 @@ const Hero: React.FC<HeroProps> = ({ overlay, linkToMappedProduct = false }) => 
       <img
         src={heroImage.src}
         alt={heroImage.alt}
-        className={`transition-transform duration-[2000ms] ease-out ${
-          isInView ? 'scale-100' : 'scale-110'
-        }`}
+        className={
+          homepageHero
+            ? `scale-100 md:transition-transform md:duration-[2000ms] md:ease-out ${
+                isInView ? 'md:scale-100' : 'md:scale-110'
+              }`
+            : `transition-transform duration-[2000ms] ease-out ${
+                isInView ? 'scale-100' : 'scale-110'
+              }`
+        }
       />
       {/* Subtle gradient overlay for text readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-deep-brown/30 via-transparent to-deep-brown/20" />
@@ -39,7 +50,12 @@ const Hero: React.FC<HeroProps> = ({ overlay, linkToMappedProduct = false }) => 
   );
 
   return (
-    <section ref={ref} className="section-hero relative overflow-hidden">
+    <section
+      ref={ref}
+      className={`section-hero relative overflow-hidden ${
+        homepageHero ? 'homepage-hero' : ''
+      }`}
+    >
       {productHandle ? (
         <Link
           to={`/products/${productHandle}`}
