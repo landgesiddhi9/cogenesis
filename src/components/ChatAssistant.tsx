@@ -1,11 +1,64 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Link } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { FiArrowRight, FiHelpCircle, FiMessageCircle, FiMessageSquare, FiPackage, FiRotateCcw, FiTruck, FiX } from "react-icons/fi";
 import { LuRuler, LuShirt } from "react-icons/lu";
 import type { IconType } from "react-icons";
 
-const CHAT_API_URL: string =
-  import.meta.env.VITE_CHAT_API_URL ?? "http://localhost:3001";
+const CHAT_BASE_URL: string =
+  (import.meta.env.VITE_CHAT_API_URL as string)?.trim() || "";
+
+const getChatEndpoint = (): string =>
+  CHAT_BASE_URL ? `${CHAT_BASE_URL.replace(/\/+$/, "")}/api/chat` : "/api/chat";
+
+function renderFormattedMessage(text: string) {
+  const linkParts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
+
+  return linkParts.map((part, i) => {
+    const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (linkMatch) {
+      const [, label, url] = linkMatch;
+      const isInternal = url.startsWith("/") || url.startsWith("#");
+
+      if (isInternal) {
+        return (
+          <Link
+            key={i}
+            to={url}
+            className="underline underline-offset-4 font-medium text-chat-ink hover:text-chat-muted transition-colors duration-200"
+          >
+            {label}
+          </Link>
+        );
+      }
+
+      return (
+        <a
+          key={i}
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4 font-medium text-chat-ink hover:text-chat-muted transition-colors duration-200"
+        >
+          {label}
+        </a>
+      );
+    }
+
+    const boldParts = part.split(/(\*\*[^*]+\*\*)/g);
+    return boldParts.map((sub, j) => {
+      const boldMatch = sub.match(/^\*\*([^*]+)\*\*$/);
+      if (boldMatch) {
+        return (
+          <strong key={`${i}-${j}`} className="font-semibold text-chat-ink">
+            {boldMatch[1]}
+          </strong>
+        );
+      }
+      return sub;
+    });
+  });
+}
 
 interface ChatMessage {
   id: number;
@@ -177,7 +230,8 @@ export default function ChatAssistant() {
     setIsTyping(true);
 
     try {
-      const response = await fetch(`${CHAT_API_URL}/api/chat`, {
+      const endpoint = getChatEndpoint();
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: text, history }),
@@ -200,7 +254,7 @@ export default function ChatAssistant() {
         {
           id: ++idRef.current,
           role: "assistant",
-          text: "I'm sorry — I couldn't reach my styling assistant just now. Please make sure the assistant server and Ollama are running, then try again in a moment.",
+          text: "I'm sorry — I couldn't reach our styling concierge just now. Please try again in a moment, or reach out to our atelier team directly.",
           ts: nowTime(),
         },
       ]);
@@ -310,7 +364,7 @@ export default function ChatAssistant() {
                                   : "rounded-[18px] bg-chat-bubble px-5 py-4"
                               }`}
                             >
-                              {msg.text}
+                              {isUser ? msg.text : renderFormattedMessage(msg.text)}
                             </div>
                             <span className="mt-4 text-[12px] tracking-[0.08em] text-chat-taupe">
                               {msg.ts}

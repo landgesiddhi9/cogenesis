@@ -11,6 +11,7 @@ export interface UserSession {
 const SESSION_KEY = "cogenesis_session";
 const SHOPIFY_ACCESS_TOKEN_KEY = "cogenesis_shopify_access_token";
 const SHOPIFY_ID_TOKEN_KEY = "cogenesis_shopify_id_token";
+
 export const SESSION_EVENT = "session-updated";
 
 export const getSession = (): UserSession | null => {

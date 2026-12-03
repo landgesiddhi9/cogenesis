@@ -19,6 +19,7 @@ interface ProductInfoProps {
   addToCart: () => void;
   buyNow: () => void;
   buyingNow: boolean;
+  description?: string;
   activeVariant?: ShopifyProductVariant | null;
   onColorChange?: (colorName: string, variant?: ShopifyProductVariant | null) => void;
   catalog?: ShopifyProduct[];
@@ -52,6 +53,7 @@ const ProductInfo = ({
   const fabric = product.tags
     .find((tag) => ["cotton", "linen", "linen-blend"].includes(tag))
     ?.toUpperCase();
+
   return (
     <div className="space-y-0 px-6 md:px-10 lg:px-14">
       {/* Product Name - Editorial Serif */}
@@ -125,7 +127,7 @@ const ProductInfo = ({
               </span>
             )}
           </h3>
-          <div className="flex gap-2 flex-nowrap items-center">
+          <div className="flex gap-3 flex-wrap items-center">
             {colorOptions.map((opt) => {
               const isSelected =
                 Boolean(selectedColor) &&
@@ -150,7 +152,7 @@ const ProductInfo = ({
                         setSelectedColor(opt.name);
                       }
                     }}
-                    className={`w-10 h-12 rounded-sm relative flex items-center justify-center overflow-hidden border transition-all duration-200 cursor-pointer ${
+                    className={`w-12 h-14 rounded-sm relative flex items-center justify-center overflow-hidden border transition-all duration-200 cursor-pointer ${
                       isSelected
                         ? "border-charcoal shadow-sm"
                         : "border-stone/20 hover:border-charcoal/40 opacity-90 hover:opacity-100"
@@ -315,7 +317,6 @@ const ProductInfo = ({
           {buyingNow ? "Redirecting..." : "Buy Now"}
         </button>
       </div>
-
       {/* Wishlist Button */}
       <button
         onClick={toggleWishlist}

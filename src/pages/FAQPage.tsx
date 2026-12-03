@@ -110,9 +110,10 @@ const getAnswer = (
   sources: FAQContentSource[],
   loading: boolean,
   error: boolean,
+  fallbackAnswer?: string,
 ): string => {
-  if (loading) return "Loading the latest information from our store policies and care guide.";
-  if (error) return "Unable to load the latest store information. Please try again later.";
+  if (loading) return fallbackAnswer || "Loading the latest information from our store policies and care guide.";
+  if (error) return fallbackAnswer || "Unable to load the latest store information. Please try again later.";
 
   const sourceIds = CATEGORY_SOURCES[categoryId] ?? [];
   const candidates = sources.filter((source) => sourceIds.includes(source.id));
@@ -134,6 +135,8 @@ const getAnswer = (
   if (matches.length) {
     return matches.map((match) => match.text).join(" ");
   }
+
+  if (fallbackAnswer) return fallbackAnswer;
 
   const sourceLabels = candidates.map((source) => source.label);
   if (sourceLabels.length) {
@@ -325,6 +328,7 @@ const FAQPage = () => {
                                         sources,
                                         loading,
                                         error,
+                                        item.answer,
                                       )}
                                     </p>
                                   )}

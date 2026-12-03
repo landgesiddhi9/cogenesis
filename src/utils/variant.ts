@@ -41,7 +41,6 @@ export function getFabricComposition(product: ShopifyProduct | null | undefined)
 
   return "";
 }
-
 /**
  * Checks whether an option name corresponds to a color/colour attribute.
  */
