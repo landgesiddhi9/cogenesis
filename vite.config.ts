@@ -11,6 +11,9 @@ export default defineConfig({
       '/api/newsletter': {
         target: 'http://localhost:3001',
       },
+      '/api/chat': {
+        target: 'http://localhost:3001',
+      },
     },
   },
 })

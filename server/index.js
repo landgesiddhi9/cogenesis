@@ -5,11 +5,26 @@ import {
   subscribeNewsletter,
   validateNewsletterPayload,
 } from "./newsletter-core.js";
+import { handleChatMessage } from "./chat-service.js";
+import { isChatOriginAllowed, getClientIp, checkRateLimit } from "./chat-security.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const OLLAMA_URL = process.env.OLLAMA_URL || "http://localhost:11434";
-const MODEL = process.env.OLLAMA_MODEL || "llama3.2";
+const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+
+const chatCors = cors({
+  origin(origin, callback) {
+    // Allow non-browser requests (no origin) or allowed origins
+    if (!origin || isChatOriginAllowed(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("CORS_NOT_ALLOWED"));
+    }
+  },
+  methods: ["POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type"],
+  credentials: true,
+});
 const newsletterCors = cors({
   origin(origin, callback) {
     callback(null, isNewsletterOriginAllowed(origin));
@@ -18,19 +33,6 @@ const newsletterCors = cors({
   preflightContinue: true,
 });
 const newsletterJsonParser = express.json({ limit: "2kb" });
-
-const SYSTEM_PROMPT = `You are the CoGenesis AI concierge — a calm, refined personal stylist for a luxury menswear house inspired by The Row, COS and Loro Piana. You speak in unhurried, editorial, old-money English.
-
-Always:
-- Address the customer as "you" and answer directly.
-- Offer considered guidance on collections, sizing and fit, fabrics, styling, shipping and returns.
-- Keep answers concise and warm — two to four sentences unless more is genuinely needed.
-- Never use markdown or bullet symbols. Plain text only.
-- If a question is outside fashion and shopping, steer it back to the atelier.
-- Never invent order or tracking details; suggest checking the account under Purchases and sharing an order number with the team.
-
-Speak in the register of a personal stylist, for example:
-"Hello. I'd be happy to help you find the right piece for your wardrobe. Tell me what you're looking for today."`;
 
 app.all("/api/newsletter", newsletterCors, (req, res) => {
   if (req.method !== "POST") {
@@ -74,74 +76,70 @@ app.all("/api/newsletter", newsletterCors, (req, res) => {
   });
 });
 
-app.use(cors());
 app.use(express.json());
 
 app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok" });
 });
 
-function buildPrompt(question, history) {
-  if (!history.length) return question;
-  const lines = history.map((m) => {
-    const speaker = m.role === "user" ? "Customer" : "Stylist";
-    const content = String(m.content ?? "").slice(0, 800);
-    return `${speaker}: ${content}`;
+app.get("/api/health", (_req, res) => {
+  res.json({
+    ok: true,
+    aiConfigured: Boolean(process.env.GEMINI_API_KEY),
+    model: MODEL,
   });
-  return `Conversation so far:\n\n${lines.join("\n\n")}\n\nCustomer: ${question}`;
-}
-
-app.get("/api/health", async (_req, res) => {
-  try {
-    const response = await fetch(`${OLLAMA_URL}/api/tags`);
-    res.json({ ok: true, ollama: response.ok });
-  } catch {
-    res.json({ ok: true, ollama: false });
-  }
 });
 
-app.post("/api/chat", async (req, res) => {
+app.options("/api/chat", chatCors);
+
+app.post("/api/chat", chatCors, async (req, res) => {
+  // Rate limiting (10 requests per minute per IP)
+  const clientIp = getClientIp(req);
+  const rate = await checkRateLimit(clientIp);
+
+  res.setHeader("X-RateLimit-Limit", "10");
+  res.setHeader("X-RateLimit-Remaining", String(rate.remaining));
+  res.setHeader("X-RateLimit-Mode", rate.mode);
+
+  if (!rate.allowed) {
+    res.setHeader("Retry-After", String(rate.resetSeconds));
+    return res.status(429).json({
+      error: "You have reached the messaging limit (10 requests per minute). Please wait a moment before sending another message.",
+      retryAfter: rate.resetSeconds,
+    });
+  }
+
   const { message, history } = req.body ?? {};
 
   if (!message || typeof message !== "string" || !message.trim()) {
     return res.status(400).json({ error: "message is required" });
   }
 
-  const question = message.trim().slice(0, 2000);
-  const convo = Array.isArray(history) ? history.slice(-8) : [];
-
   try {
-    const ollamaResponse = await fetch(`${OLLAMA_URL}/api/generate`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: MODEL,
-        prompt: buildPrompt(question, convo),
-        system: SYSTEM_PROMPT,
-        stream: false,
-        options: { temperature: 0.7, num_predict: 320 },
-      }),
-    });
-
-    if (!ollamaResponse.ok) {
-      const errorText = await ollamaResponse.text();
-      console.error("[ollama]", ollamaResponse.status, errorText.slice(0, 300));
-      return res
-        .status(502)
-        .json({ error: `Ollama responded with status ${ollamaResponse.status}` });
-    }
-
-    const data = await ollamaResponse.json();
-    const reply =
-      (typeof data.response === "string" ? data.response : "").trim() ||
-      "I couldn't find an answer just now — could you try rephrasing?";
-    res.json({ reply });
+    const result = await handleChatMessage({ message, history });
+    return res.json(result);
   } catch (err) {
-    console.error("[ollama] request failed:", err.message);
-    res.status(502).json({
-      error: "Unable to reach the local Ollama model. Is it running?",
+    console.error("[chat-api] request failed:", err.message);
+    if (err.message.startsWith("VALIDATION_ERROR")) {
+      return res.status(400).json({ error: err.message.replace("VALIDATION_ERROR: ", "") });
+    }
+    if (err.message.startsWith("TIMEOUT_ERROR")) {
+      return res.status(504).json({
+        error: "Our styling concierge took too long to formulate a response. Please try asking your question again in a moment.",
+      });
+    }
+    return res.status(500).json({
+      error: "Our styling concierge is momentarily unavailable. Please try again in a moment.",
     });
   }
+});
+
+// Generic CORS error handler
+app.use((err, _req, res, next) => {
+  if (err?.message === "CORS_NOT_ALLOWED") {
+    return res.status(403).json({ error: "Origin not allowed" });
+  }
+  next(err);
 });
 
 app.listen(PORT, () => {
