@@ -99,12 +99,6 @@ function App() {
             element={<CollectionRouteWrapper />}
           />
 
-          {/* Test Route */}
-          <Route
-            path="/test"
-            element={<ProductDetailPage productHandle="" />}
-          />
-
           {/* Product Details */}
           <Route
             path="/products/:handle"
