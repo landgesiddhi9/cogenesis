@@ -32,6 +32,7 @@ const PurchasesPage = lazy(() => import("./pages/PurchasesPage"));
 const ReturnsPage = lazy(() => import("./pages/ReturnsPage"));
 const PolicyPage = lazy(() => import("./pages/PolicyPage"));
 const ContactUsPage = lazy(() => import("./pages/ContactUsPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ShopifyContentPage = lazy(() => import("./pages/ShopifyContentPage"));
 const AccountAuthorizePage = lazy(() => import("./pages/AccountAuthorizePage"));
 
@@ -135,6 +136,10 @@ function App() {
 
           {/* Contact */}
           <Route path="/contact" element={<ContactUsPage />} />
+
+          {/* About */}
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/about-us" element={<Navigate to="/about" replace />} />
 
           {/* Shopify CMS pages */}
           <Route
