@@ -24,20 +24,28 @@ interface ShopifyContentPageProps {
 }
 
 const ShopifyContentPage = ({ handle, subtitle }: ShopifyContentPageProps) => {
-  const [page, setPage] = useState<ShopifyPage | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  // Result is tagged with the handle it was loaded for, so a handle change
+  // shows the loading state without resetting state inside an effect.
+  const [result, setResult] = useState<{
+    handle: string;
+    page: ShopifyPage | null;
+    error: string | null;
+  } | null>(null);
+  const isCurrent = result?.handle === handle;
+  const loading = !isCurrent;
+  const page = isCurrent ? result.page : null;
+  const error = isCurrent ? result.error : null;
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-    setPage(null);
 
     getShopifyPage(handle)
-      .then((data) => { if (!cancelled) setPage(data); })
-      .catch(() => { if (!cancelled) setError("Unable to load this page. Please try again later."); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+      .then((data) => { if (!cancelled) setResult({ handle, page: data, error: null }); })
+      .catch(() => {
+        if (!cancelled) {
+          setResult({ handle, page: null, error: "Unable to load this page. Please try again later." });
+        }
+      });
 
     return () => { cancelled = true; };
   }, [handle]);

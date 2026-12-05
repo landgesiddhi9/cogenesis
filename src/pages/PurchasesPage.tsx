@@ -213,9 +213,8 @@ const PurchasesPage = () => {
   useEffect(() => {
     if (!isShopify) return;
 
+    // Loading/error are reset by the initial state and by the Retry button
     const controller = new AbortController();
-    setLoading(true);
-    setError(null);
 
     fetchCustomerOrders(controller.signal)
       .then(setOrders)

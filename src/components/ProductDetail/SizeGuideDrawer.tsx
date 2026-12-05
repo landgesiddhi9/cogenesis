@@ -1,18 +1,39 @@
 import { useEffect, useState } from "react";
 import type { ShopifyProduct } from "../../types";
+import {
+  SIZE_GUIDE_CHARTS,
+  resolveChartKeyForProduct,
+  type MeasurementUnit,
+  type ShirtSizeRow,
+  type SizeChartKey,
+  type TrouserSizeRow,
+} from "../../utils/sizeGuide";
 
 interface SizeGuideDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   product?: ShopifyProduct;
+  onOpenRecommender?: () => void;
 }
+
+const CHART_TABS: Array<{ key: SizeChartKey; shortLabel: string }> = [
+  { key: "classic-full-sleeve", shortLabel: "Full Sleeve" },
+  { key: "double-pocket", shortLabel: "Double Pocket" },
+  { key: "cuban-collar", shortLabel: "Cuban Collar" },
+  { key: "pleated-trouser", shortLabel: "Pleated Trouser" },
+];
 
 const SizeGuideDrawer = ({
   isOpen,
   onClose,
   product,
+  onOpenRecommender,
 }: SizeGuideDrawerProps) => {
-  const [unitSystem, setUnitSystem] = useState<"cm" | "in">("cm");
+  const [unitSystem, setUnitSystem] = useState<MeasurementUnit>("in");
+  const [manualChart, setManualChart] = useState<{
+    productId?: string;
+    key: SizeChartKey;
+  } | null>(null);
 
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
@@ -22,58 +43,17 @@ const SizeGuideDrawer = ({
     return () => window.removeEventListener("keydown", handleEscape);
   }, [isOpen, onClose]);
 
-  // Determine product type for illustration
   const productType = product?.productType?.toLowerCase() || "shirts";
-  const isTrouser = productType.includes("trouser");
   const isFabric = productType.includes("fabric");
-  // isPolo and isShirt can be inferred from isTrouser if needed for future use
+  const defaultChartKey = resolveChartKeyForProduct(product);
+  const activeChartKey: SizeChartKey =
+    manualChart && manualChart.productId === product?.id
+      ? manualChart.key
+      : defaultChartKey;
 
-  // Convert inches to cm (1 inch = 2.54 cm)
-  const convertToMetric = (inches: number): number => {
-    return Math.round(inches * 2.54 * 10) / 10;
-  };
-
-  // Size data in inches for shirts and polos
-  interface ShirtSize {
-    size: string;
-    chest: number;
-    shoulder: number;
-    sleeve: number;
-    garment: number;
-  }
-
-  interface TrouserSize {
-    size: string;
-    waist: number;
-    length: number;
-    inseam: number;
-    outseam: number;
-  }
-
-  const shirtSizeData: ShirtSize[] = [
-    { size: "S", chest: 38, shoulder: 44, sleeve: 31, garment: 68 },
-    { size: "M", chest: 40, shoulder: 46, sleeve: 32, garment: 70 },
-    { size: "L", chest: 42, shoulder: 48, sleeve: 33, garment: 72 },
-    { size: "XL", chest: 44, shoulder: 50, sleeve: 34, garment: 74 },
-  ];
-
-  const trouserSizeData: TrouserSize[] = [
-    { size: "S", waist: 30, length: 40, inseam: 29, outseam: 40 },
-    { size: "M", waist: 32, length: 41, inseam: 30, outseam: 41 },
-    { size: "L", waist: 34, length: 42, inseam: 31, outseam: 42 },
-    { size: "XL", waist: 36, length: 43, inseam: 32, outseam: 43 },
-  ];
-
-  const sizeData: (ShirtSize | TrouserSize)[] = isTrouser
-    ? trouserSizeData
-    : shirtSizeData;
-
-  const formatMeasurement = (inches: number): string => {
-    if (unitSystem === "cm") {
-      return convertToMetric(inches).toString();
-    }
-    return inches.toString();
-  };
+  const activeChart = SIZE_GUIDE_CHARTS[activeChartKey];
+  const isTrouser = activeChart.garmentCategory === "trouser";
+  const unitSuffix = unitSystem === "in" ? '"' : "";
 
   return (
     <>
@@ -127,36 +107,32 @@ const SizeGuideDrawer = ({
           {/* Size Chart Section */}
           <div className="mb-12">
             {/* Header with Title and Toggle */}
-            <div className="flex items-center justify-between mb-8">
-              <h3
-                className="text-charcoal"
-                style={{
-                  fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                  fontSize: "24px",
-                  fontWeight: 400,
-                }}
-              >
-                Size Guide
-              </h3>
-
-              {/* CM/IN Toggle */}
-              <div className="flex items-center gap-4">
-                <button
-                  onClick={() => setUnitSystem("cm")}
-                  className={`transition-colors duration-200 ${
-                    unitSystem === "cm"
-                      ? "text-charcoal"
-                      : "text-charcoal/50 hover:text-charcoal/70"
-                  }`}
+            <div className="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <h3
+                  className="text-charcoal"
                   style={{
                     fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                    fontSize: "15px",
-                    fontWeight: unitSystem === "cm" ? 500 : 400,
+                    fontSize: "24px",
+                    fontWeight: 400,
                   }}
                 >
-                  CM
-                </button>
-                <div className="w-px h-6 bg-stone/20" />
+                  {activeChart.name}
+                </h3>
+                <p
+                  className="text-charcoal/60 mt-1"
+                  style={{
+                    fontFamily: "'Cormorant Garamond', 'Canela', serif",
+                    fontSize: "14px",
+                    fontWeight: 400,
+                  }}
+                >
+                  Body Measurements ({unitSystem === "cm" ? "CM" : "Inches"})
+                </p>
+              </div>
+
+              {/* IN/CM Toggle */}
+              <div className="flex items-center gap-4 shrink-0 pt-1">
                 <button
                   onClick={() => setUnitSystem("in")}
                   className={`transition-colors duration-200 ${
@@ -172,7 +148,51 @@ const SizeGuideDrawer = ({
                 >
                   IN
                 </button>
+                <div className="w-px h-6 bg-stone/20" />
+                <button
+                  onClick={() => setUnitSystem("cm")}
+                  className={`transition-colors duration-200 ${
+                    unitSystem === "cm"
+                      ? "text-charcoal"
+                      : "text-charcoal/50 hover:text-charcoal/70"
+                  }`}
+                  style={{
+                    fontFamily: "'Cormorant Garamond', 'Canela', serif",
+                    fontSize: "15px",
+                    fontWeight: unitSystem === "cm" ? 500 : 400,
+                  }}
+                >
+                  CM
+                </button>
               </div>
+            </div>
+
+            {/* Garment Chart Switcher */}
+            <div className="flex flex-wrap gap-2 mb-6">
+              {CHART_TABS.map((tab) => {
+                const isSelected = activeChartKey === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    onClick={() =>
+                      setManualChart({ productId: product?.id, key: tab.key })
+                    }
+                    className={`px-3 py-1.5 text-xs tracking-wider uppercase border transition-colors ${
+                      isSelected
+                        ? "border-charcoal bg-charcoal text-white"
+                        : "border-stone/25 text-charcoal/75 hover:border-charcoal/50"
+                    }`}
+                    style={{
+                      fontFamily: "'Cormorant Garamond', 'Canela', serif",
+                      fontSize: "12px",
+                      letterSpacing: "0.08em",
+                    }}
+                  >
+                    {tab.shortLabel}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Size Chart Table */}
@@ -181,10 +201,10 @@ const SizeGuideDrawer = ({
                 <thead>
                   <tr className="border-b border-stone/20">
                     <th
-                      className="text-left py-4 px-3 text-charcoal/60"
+                      className="text-left py-3 px-2 text-charcoal/60 whitespace-nowrap"
                       style={{
                         fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                        fontSize: "16px",
+                        fontSize: "15px",
                         fontWeight: 400,
                       }}
                     >
@@ -192,195 +212,152 @@ const SizeGuideDrawer = ({
                     </th>
                     {isTrouser ? (
                       <>
-                        <th
-                          className="text-left py-4 px-3 text-charcoal/60"
-                          style={{
-                            fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                            fontSize: "16px",
-                            fontWeight: 400,
-                          }}
-                        >
-                          Waist
-                        </th>
-                        <th
-                          className="text-left py-4 px-3 text-charcoal/60"
-                          style={{
-                            fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                            fontSize: "16px",
-                            fontWeight: 400,
-                          }}
-                        >
-                          Inseam
-                        </th>
-                        <th
-                          className="text-left py-4 px-3 text-charcoal/60"
-                          style={{
-                            fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                            fontSize: "16px",
-                            fontWeight: 400,
-                          }}
-                        >
-                          Outseam
-                        </th>
+                        {["Waist", "Hip", "Bottom", "Inseam", "Length"].map(
+                          (col) => (
+                            <th
+                              key={col}
+                              className="text-left py-3 px-2 text-charcoal/60 whitespace-nowrap"
+                              style={{
+                                fontFamily:
+                                  "'Cormorant Garamond', 'Canela', serif",
+                                fontSize: "15px",
+                                fontWeight: 400,
+                              }}
+                            >
+                              {col}
+                            </th>
+                          ),
+                        )}
                       </>
                     ) : (
                       <>
-                        <th
-                          className="text-left py-4 px-3 text-charcoal/60"
-                          style={{
-                            fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                            fontSize: "16px",
-                            fontWeight: 400,
-                          }}
-                        >
-                          Chest
-                        </th>
-                        <th
-                          className="text-left py-4 px-3 text-charcoal/60"
-                          style={{
-                            fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                            fontSize: "16px",
-                            fontWeight: 400,
-                          }}
-                        >
-                          Shoulder
-                        </th>
-                        <th
-                          className="text-left py-4 px-3 text-charcoal/60"
-                          style={{
-                            fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                            fontSize: "16px",
-                            fontWeight: 400,
-                          }}
-                        >
-                          Sleeve
-                        </th>
-                        <th
-                          className="text-left py-4 px-3 text-charcoal/60"
-                          style={{
-                            fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                            fontSize: "16px",
-                            fontWeight: 400,
-                          }}
-                        >
-                          Length
-                        </th>
+                        {[
+                          "Shoulder",
+                          "Chest",
+                          "Collar",
+                          "Waist",
+                          "Sleeve",
+                          "Length",
+                        ].map((col) => (
+                          <th
+                            key={col}
+                            className="text-left py-3 px-2 text-charcoal/60 whitespace-nowrap"
+                            style={{
+                              fontFamily:
+                                "'Cormorant Garamond', 'Canela', serif",
+                              fontSize: "15px",
+                              fontWeight: 400,
+                            }}
+                          >
+                            {col}
+                          </th>
+                        ))}
                       </>
                     )}
                   </tr>
                 </thead>
                 <tbody>
-                  {sizeData.map((row) => (
+                  {activeChart.sizes.map((row) => (
                     <tr
                       key={row.size}
                       className="border-b border-stone/10 hover:bg-charcoal/2 transition-colors"
                     >
                       <td
-                        className="py-4 px-3 text-charcoal font-medium"
+                        className="py-3.5 px-2 text-charcoal font-medium whitespace-nowrap"
                         style={{
                           fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                          fontSize: "16px",
+                          fontSize: "15px",
                           fontWeight: 500,
                         }}
                       >
-                        {row.size}
+                        {row.label}
                       </td>
                       {isTrouser ? (
-                        <>
-                          <td
-                            className="py-4 px-3 text-charcoal/80"
-                            style={{
-                              fontFamily:
-                                "'Cormorant Garamond', 'Canela', serif",
-                              fontSize: "16px",
-                              fontWeight: 400,
-                            }}
-                          >
-                            {formatMeasurement((row as TrouserSize).waist)}
-                            {unitSystem === "in" ? '"' : ""}
-                          </td>
-                          <td
-                            className="py-4 px-3 text-charcoal/80"
-                            style={{
-                              fontFamily:
-                                "'Cormorant Garamond', 'Canela', serif",
-                              fontSize: "16px",
-                              fontWeight: 400,
-                            }}
-                          >
-                            {formatMeasurement((row as TrouserSize).inseam)}
-                            {unitSystem === "in" ? '"' : ""}
-                          </td>
-                          <td
-                            className="py-4 px-3 text-charcoal/80"
-                            style={{
-                              fontFamily:
-                                "'Cormorant Garamond', 'Canela', serif",
-                              fontSize: "16px",
-                              fontWeight: 400,
-                            }}
-                          >
-                            {formatMeasurement((row as TrouserSize).outseam)}
-                            {unitSystem === "in" ? '"' : ""}
-                          </td>
-                        </>
+                        (() => {
+                          const m = (row as TrouserSizeRow)[unitSystem];
+                          return [
+                            m.waist,
+                            m.hip,
+                            m.bottomRound,
+                            m.inseamLength,
+                            m.length,
+                          ].map((val, idx) => (
+                            <td
+                              key={idx}
+                              className="py-3.5 px-2 text-charcoal/80 whitespace-nowrap"
+                              style={{
+                                fontFamily:
+                                  "'Cormorant Garamond', 'Canela', serif",
+                                fontSize: "15px",
+                                fontWeight: 400,
+                              }}
+                            >
+                              {val}
+                              {unitSuffix}
+                            </td>
+                          ));
+                        })()
                       ) : (
-                        <>
-                          <td
-                            className="py-4 px-3 text-charcoal/80"
-                            style={{
-                              fontFamily:
-                                "'Cormorant Garamond', 'Canela', serif",
-                              fontSize: "16px",
-                              fontWeight: 400,
-                            }}
-                          >
-                            {formatMeasurement((row as ShirtSize).chest)}
-                            {unitSystem === "in" ? '"' : ""}
-                          </td>
-                          <td
-                            className="py-4 px-3 text-charcoal/80"
-                            style={{
-                              fontFamily:
-                                "'Cormorant Garamond', 'Canela', serif",
-                              fontSize: "16px",
-                              fontWeight: 400,
-                            }}
-                          >
-                            {formatMeasurement((row as ShirtSize).shoulder)}
-                            {unitSystem === "in" ? '"' : ""}
-                          </td>
-                          <td
-                            className="py-4 px-3 text-charcoal/80"
-                            style={{
-                              fontFamily:
-                                "'Cormorant Garamond', 'Canela', serif",
-                              fontSize: "16px",
-                              fontWeight: 400,
-                            }}
-                          >
-                            {formatMeasurement((row as ShirtSize).sleeve)}
-                            {unitSystem === "in" ? '"' : ""}
-                          </td>
-                          <td
-                            className="py-4 px-3 text-charcoal/80"
-                            style={{
-                              fontFamily:
-                                "'Cormorant Garamond', 'Canela', serif",
-                              fontSize: "16px",
-                              fontWeight: 400,
-                            }}
-                          >
-                            {formatMeasurement((row as ShirtSize).garment)}
-                            {unitSystem === "in" ? '"' : ""}
-                          </td>
-                        </>
+                        (() => {
+                          const m = (row as ShirtSizeRow)[unitSystem];
+                          return [
+                            m.shoulder,
+                            m.chest,
+                            m.collar,
+                            m.waist,
+                            m.sleeveLength,
+                            m.frontLength,
+                          ].map((val, idx) => (
+                            <td
+                              key={idx}
+                              className="py-3.5 px-2 text-charcoal/80 whitespace-nowrap"
+                              style={{
+                                fontFamily:
+                                  "'Cormorant Garamond', 'Canela', serif",
+                                fontSize: "15px",
+                                fontWeight: 400,
+                              }}
+                            >
+                              {val}
+                              {unitSuffix}
+                            </td>
+                          ));
+                        })()
                       )}
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
+
+            {onOpenRecommender && (
+              <div className="mt-6 pt-5 border-t border-stone/15 flex items-center justify-between gap-4">
+                <p
+                  className="text-charcoal/70"
+                  style={{
+                    fontFamily: "'Cormorant Garamond', 'Canela', serif",
+                    fontSize: "15px",
+                  }}
+                >
+                  Not sure which size fits you best?
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenRecommender();
+                  }}
+                  className="px-4 py-2 border border-charcoal text-charcoal hover:bg-charcoal hover:text-white transition-colors whitespace-nowrap"
+                  style={{
+                    fontFamily: "'Cormorant Garamond', 'Canela', serif",
+                    fontSize: "14px",
+                    letterSpacing: "0.06em",
+                  }}
+                >
+                  Find My Size
+                </button>
+              </div>
+            )}
           </div>
 
           {/* Measurement Illustrations - Only show for shirts and trousers */}
@@ -1343,7 +1320,7 @@ const SizeGuideDrawer = ({
                         fontWeight: 400,
                       }}
                     >
-                      C — Outseam
+                      C — Length (Outseam)
                     </p>
                     <p
                       className="text-charcoal/70"
@@ -1356,6 +1333,31 @@ const SizeGuideDrawer = ({
                     >
                       Measure from the waistband along the outside of the leg to
                       ankle.
+                    </p>
+                  </div>
+
+                  <div>
+                    <p
+                      className="text-charcoal font-medium mb-2"
+                      style={{
+                        fontFamily: "'Cormorant Garamond', 'Canela', serif",
+                        fontSize: "16px",
+                        fontWeight: 400,
+                      }}
+                    >
+                      Hip & Bottom Round
+                    </p>
+                    <p
+                      className="text-charcoal/70"
+                      style={{
+                        fontFamily: "'Cormorant Garamond', 'Canela', serif",
+                        fontSize: "15px",
+                        fontWeight: 400,
+                        lineHeight: 1.8,
+                      }}
+                    >
+                      Measure horizontally around the fullest part of the seat
+                      for Hip, and around the hem opening for Bottom Round.
                     </p>
                   </div>
                 </>

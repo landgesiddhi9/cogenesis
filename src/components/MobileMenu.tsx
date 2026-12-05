@@ -57,15 +57,18 @@ const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
   const [visuallyOpen, setVisuallyOpen] = useState(isOpen);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
 
+  // Opening is immediate: sync during render instead of in an effect.
+  if (isOpen && !visuallyOpen) {
+    setVisuallyOpen(true);
+  }
+
+  // Closing is delayed so the exit animation can finish.
   useEffect(() => {
-    if (isOpen) {
-      setVisuallyOpen(true);
-    } else {
-      closeTimerRef.current = setTimeout(() => {
-        setVisuallyOpen(false);
-        setExpandedSection(null);
-      }, 600);
-    }
+    if (isOpen) return;
+    closeTimerRef.current = setTimeout(() => {
+      setVisuallyOpen(false);
+      setExpandedSection(null);
+    }, 600);
     return () => { clearTimeout(closeTimerRef.current); };
   }, [isOpen]);
 

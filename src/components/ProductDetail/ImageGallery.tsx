@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { ShopifyProduct, ShopifyProductVariant } from "../../types";
 import QuickViewOverlay from "./QuickViewOverlay";
 import { shopifyImageUrl, shopifyImageSrcSet } from "../../utils/shopifyImage";
@@ -34,23 +34,10 @@ const ImageGallery = ({
     product.images[0]?.url ||
     "";
 
-  // Main featured image state
-  const [activeImage, setActiveImage] = useState<string>(defaultImage);
-
-  // Reset active image when product changes
-  useEffect(() => {
-    if (defaultImage) {
-      setActiveImage(defaultImage);
-    }
-  }, [product.id, defaultImage]);
-
-  // Automatically update the main image whenever the selected color or active variant changes
-  useEffect(() => {
+  // Image implied by the current product / variant / color selection
+  const selectionImage = (() => {
     // 1. Direct variant image from activeVariant
-    if (activeVariant?.image?.url) {
-      setActiveImage(activeVariant.image.url);
-      return;
-    }
+    if (activeVariant?.image?.url) return activeVariant.image.url;
 
     // 2. Look for any variant matching selectedColor that has an image
     if (selectedColor) {
@@ -62,18 +49,19 @@ const ImageGallery = ({
           ) || v.title.toLowerCase().includes(cleanColor);
         return matches && Boolean(v.image?.url);
       });
-
-      if (variantWithImage?.image?.url) {
-        setActiveImage(variantWithImage.image.url);
-        return;
-      }
+      if (variantWithImage?.image?.url) return variantWithImage.image.url;
     }
 
     // 3. Fallback to default featured image
-    if (defaultImage) {
-      setActiveImage(defaultImage);
-    }
-  }, [product.id, activeVariant, selectedColor, defaultImage]);
+    return defaultImage;
+  })();
+
+  // A thumbnail the user clicked only applies until the selection changes
+  const selectionKey = `${product.id}|${activeVariant?.id ?? ""}|${selectedColor ?? ""}|${defaultImage}`;
+  const [pickedImage, setPickedImage] = useState<{ key: string; url: string } | null>(null);
+  const activeImage =
+    pickedImage?.key === selectionKey ? pickedImage.url : selectionImage;
+  const setActiveImage = (url: string) => setPickedImage({ key: selectionKey, url });
 
   const labels = [
     "Front View",

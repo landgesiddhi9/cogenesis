@@ -17,7 +17,7 @@ import ProductInfo from "../components/ProductDetail/ProductInfo";
 import ProductAccordion from "../components/ProductDetail/ProductAccordion";
 import RelatedProducts from "../components/ProductDetail/RelatedProducts";
 import RecentlyViewed from "../components/ProductDetail/RecentlyViewed";
-import type { ShopifyProduct, ShopifyProductVariant } from "../types";
+import type { ShopifyCart, ShopifyProduct, ShopifyProductVariant } from "../types";
 
 interface ProductDetailPageProps {
   productHandle?: string;
@@ -263,7 +263,7 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
 
     try {
       let cartId = readCartId();
-      let updatedCart: ShopifyProduct | any = null;
+      let updatedCart: ShopifyCart | null = null;
 
       if (cartId) {
         try {

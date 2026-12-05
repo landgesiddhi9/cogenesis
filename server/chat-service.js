@@ -2,6 +2,9 @@
  * CoGenesis AI Concierge - Server-side Gemini & Shopify Service
  * Handles server-side Gemini API generation with real-time Shopify catalog & policy grounding.
  */
+import { formatSizeGuideForPrompt } from "./size-guide.js";
+
+const SIZE_GUIDE_CONTEXT = formatSizeGuideForPrompt();
 
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -203,6 +206,16 @@ Strict Brand & Policy Guardrails:
 - Policy Fidelity: You must strictly adhere to the 10-day return window and domestic metro shipping policy. Do not promise free expedited shipping, international shipping, or extended return windows.
 - Privacy & Order Integrity: You cannot access customer private data, credit cards, or internal tracking databases. Advise customers to check their order status directly at [Purchases](/account/purchases) or share their Order ID for the human atelier team.
 
+- Interactive Size Recommender (ALWAYS use the Official Size Guide below as the sole source of truth):
+  * If a customer asks for help choosing a size ("Help me choose my size", "What size should I get?", etc.) and has NOT yet provided their measurements, ask them concisely for:
+    1) Which piece they are looking at (Classic Collar Full Sleeve Shirt, Classic Collar Double Pocket Shirt, Cuban Collar Shirt, or Pleated Trouser).
+    2) For shirts: their shoulder width, chest (and waist if known), plus height and preferred fit (Tailored, Regular, or Relaxed).
+    3) For trousers: their waist and hip measurements, plus height / preferred inseam and preferred fit.
+  * Once the customer shares their measurements (or asks about a specific size chart), recommend the best matching size (S-38/M-40/L-42/XL-44 for shirts, or S-30/M-33/L-36/XL-38 for trousers) using the exact measurements from the Official Size Guide below. Cite the matching chart numbers so the customer knows why it fits, and never invent measurements outside the chart.
+
+Official CoGenesis Size Guide (Body Measurements):
+${SIZE_GUIDE_CONTEXT}
+
 Live Store Knowledge:
 ${policiesSection}
 
@@ -285,7 +298,7 @@ export async function handleChatMessage({ message, history = [] }) {
     contents: sanitizedContents,
     generationConfig: {
       temperature: 0.65,
-      maxOutputTokens: 500,
+      maxOutputTokens: 600,
     },
   };
 

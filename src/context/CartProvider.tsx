@@ -12,7 +12,8 @@ interface CartProviderProps {
 export const CartProvider = ({ children }: CartProviderProps) => {
   const [cart, setCart] = useState<ShopifyCart | null>(null);
   const [cartId, setCartId] = useState<string | null>(() => readCartId());
-  const [loading, setLoading] = useState(true);
+  // Only show a loading state if there is a stored cart to fetch
+  const [loading, setLoading] = useState(() => readCartId() !== null);
   const [error, setError] = useState<string | null>(null);
   const [processing, setProcessing] = useState(false);
   const processingRef = useRef(false);
@@ -21,7 +22,6 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     const storedCartId = readCartId();
 
     if (!storedCartId) {
-      setLoading(false);
       return;
     }
 
