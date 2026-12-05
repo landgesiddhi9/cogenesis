@@ -104,6 +104,18 @@
         filter: brightness(0.58) contrast(1.25) saturate(1.1) hue-rotate(-8deg);
         opacity: 1;
     }
+
+    /* Hide native browser spin arrows on numeric inputs while keeping decimal keyboard support */
+    .no-spinner::-webkit-outer-spin-button,
+    .no-spinner::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .no-spinner {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
 }
 
 /* ── Global editorial layout reset ── */

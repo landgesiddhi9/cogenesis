@@ -471,10 +471,14 @@ const ProductInfo = ({
         isOpen={isSizeGuideOpen}
         onClose={() => setIsSizeGuideOpen(false)}
         product={product}
+        onOpenRecommender={() => setIsSizeRecommenderOpen(true)}
       />
       <SizeRecommenderModal
         isOpen={isSizeRecommenderOpen}
         onClose={() => setIsSizeRecommenderOpen(false)}
+        product={product}
+        selectedColor={selectedColor}
+        onSelectSize={setSelectedSize}
       />
     </div>
   );
