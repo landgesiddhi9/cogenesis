@@ -17,7 +17,7 @@ const ProductStrip = () => {
       className="homepage-mobile-section homepage-section3 w-full bg-ivory py-16 border-t border-[#431C1C]/10"
       style={{ paddingLeft: 0, paddingRight: 0 }}
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 w-full gap-0 p-4 md:p-5 lg:p-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 w-full gap-0 p-4 md:px-[1.5in] md:py-5 lg:py-6">
         {sectionImages.map((img, i) => (
           <HomepageProductLink
             key={img.src}
