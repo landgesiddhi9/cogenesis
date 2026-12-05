@@ -569,15 +569,15 @@ const LoginPage: React.FC = () => {
   // ── Root render ──────────────────────────────────────────────────────────────
   return (
     <div
-      className={`fixed inset-0 md:left-auto w-full md:w-[clamp(420px,35vw,520px)] h-screen bg-ivory z-[120] font-sans md:border-l border-[#EAEAEA] transition-all duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      className={`fixed inset-0 md:left-auto w-full md:w-[clamp(420px,35vw,520px)] h-[100dvh] bg-ivory z-[120] font-sans md:border-l border-[#EAEAEA] transition-all duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
         drawerVisible
           ? "translate-x-0 opacity-100"
           : "translate-x-full opacity-0"
       }`}
     >
-      <div className="relative h-full overflow-y-auto md:overflow-hidden">
+      <div className="relative h-full overflow-y-auto">
         <div className={`min-h-full flex flex-col px-6 md:px-8 ${
-          authState === "email" || authState === "create" ? "justify-start pt-8 md:pt-10" : "justify-center"
+          authState === "email" || authState === "create" ? "justify-start pt-16 pb-8" : "justify-center py-16"
         }`}>
           {/* Close button — unchanged */}
           <button

@@ -62,7 +62,7 @@ const SizeGuideDrawer = ({
       {/* Drawer */}
       <div
         aria-hidden={!isOpen}
-        className={`fixed top-0 right-0 h-screen w-full sm:w-[460px] lg:w-[520px] max-w-[100vw] bg-ivory z-[60] overflow-y-auto overscroll-contain shadow-2xl transition-transform duration-300 ease-out ${
+        className={`fixed top-0 right-0 h-[100dvh] w-full sm:w-[460px] lg:w-[520px] max-w-full bg-ivory z-[60] overflow-y-auto overscroll-contain shadow-2xl transition-transform duration-300 ease-out ${
           isOpen
             ? "translate-x-0 visible pointer-events-auto"
             : "translate-x-full invisible pointer-events-none"

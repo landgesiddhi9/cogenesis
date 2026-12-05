@@ -298,7 +298,7 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
 
   if (loading) {
     return (
-      <div className="w-full h-screen flex items-center justify-center bg-ivory">
+      <div className="w-full min-h-[100svh] flex items-center justify-center bg-ivory">
         <p className="text-charcoal text-lg font-sans">Loading...</p>
       </div>
     );
@@ -306,7 +306,7 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
 
   if (error || !product) {
     return (
-      <div className="w-full h-screen flex flex-col items-center justify-center bg-ivory px-6 text-center">
+      <div className="w-full min-h-[100svh] flex flex-col items-center justify-center bg-ivory px-6 text-center">
         <p className="text-charcoal text-lg font-sans mb-4">
           {error || "Product not found"}
         </p>
@@ -337,9 +337,9 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
     .join("\n");
 
   return (
-    <div className="bg-ivory min-h-screen">
+    <div className="bg-ivory min-h-[100svh]">
       {/* Main Product Section with Sticky Info Panel (scoped strictly to this section) */}
-      <section className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 pt-8 pb-14 md:pt-12 md:pb-20">
+      <section className="pdp-section max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 pt-8 pb-14 md:pt-12 md:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-10 lg:gap-12 xl:gap-16 items-start">
           {/* Left Side - Image Gallery */}
           <div className="min-w-0 w-full">

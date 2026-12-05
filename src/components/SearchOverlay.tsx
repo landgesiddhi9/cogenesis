@@ -173,7 +173,7 @@ const SearchOverlay: React.FC<Props> = ({ isOpen, onClose }) => {
       role="dialog"
       aria-modal="true"
       onClick={onOverlayClick}
-      style={{ height: '100vh', overflowX: 'hidden', overflowY: 'hidden' }}
+      style={{ overflowX: 'hidden', overflowY: 'hidden' }}
     >
       <div
         className="absolute inset-0 overflow-hidden"
