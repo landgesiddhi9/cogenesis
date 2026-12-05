@@ -136,10 +136,15 @@ const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
         <Link
           to="/"
           onClick={onClose}
-          className="text-base font-light tracking-[0.15em] text-[#4A2E2A] no-underline"
-          style={{ fontFamily: "'Cormorant Garamond', 'Georgia', serif" }}
+          className="no-underline"
         >
-          COGENESIS
+          <div className="logo-wordmark w-[155px] h-[26px] overflow-hidden flex-shrink-0">
+            <img
+              src="/images/logo.png"
+              alt="COGENESIS"
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
+          </div>
         </Link>
         <button onClick={() => { navigate("/cart"); onClose(); }} className="p-1 -mr-1 relative text-[#4A2E2A]" aria-label={`Shopping bag${cartCount > 0 ? `, ${cartCount} items` : ""}`}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">

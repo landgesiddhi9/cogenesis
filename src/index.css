@@ -36,6 +36,7 @@
 /* ── Responsive layout tokens ── */
 /* Mirrors the Navbar's h-14 / md:h-16 Tailwind classes */
 :root {
+    color-scheme: only light;
     --navbar-height: 3.5rem;
 }
 @media (min-width: 768px) {
@@ -1057,7 +1058,7 @@ html::-webkit-scrollbar {
     }
 
     .homepage-hero .media-fill img {
-        object-position: 52% center;
+        object-position: 46% center;
         transform: scale(1.25);
         transform-origin: center center;
         transition: none;
