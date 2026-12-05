@@ -5,7 +5,6 @@ import {
   resolveChartKeyForProduct,
   type MeasurementUnit,
   type ShirtSizeRow,
-  type SizeChartKey,
   type TrouserSizeRow,
 } from "../../utils/sizeGuide";
 
@@ -16,13 +15,6 @@ interface SizeGuideDrawerProps {
   onOpenRecommender?: () => void;
 }
 
-const CHART_TABS: Array<{ key: SizeChartKey; shortLabel: string }> = [
-  { key: "classic-full-sleeve", shortLabel: "Full Sleeve" },
-  { key: "double-pocket", shortLabel: "Double Pocket" },
-  { key: "cuban-collar", shortLabel: "Cuban Collar" },
-  { key: "pleated-trouser", shortLabel: "Pleated Trouser" },
-];
-
 const SizeGuideDrawer = ({
   isOpen,
   onClose,
@@ -30,27 +22,29 @@ const SizeGuideDrawer = ({
   onOpenRecommender,
 }: SizeGuideDrawerProps) => {
   const [unitSystem, setUnitSystem] = useState<MeasurementUnit>("in");
-  const [manualChart, setManualChart] = useState<{
-    productId?: string;
-    key: SizeChartKey;
-  } | null>(null);
 
   useEffect(() => {
+    if (!isOpen) return;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
-    if (isOpen) window.addEventListener("keydown", handleEscape);
-    return () => window.removeEventListener("keydown", handleEscape);
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener("keydown", handleEscape);
+    };
   }, [isOpen, onClose]);
 
   const productType = product?.productType?.toLowerCase() || "shirts";
   const isFabric = productType.includes("fabric");
-  const defaultChartKey = resolveChartKeyForProduct(product);
-  const activeChartKey: SizeChartKey =
-    manualChart && manualChart.productId === product?.id
-      ? manualChart.key
-      : defaultChartKey;
-
+  const activeChartKey = resolveChartKeyForProduct(product);
   const activeChart = SIZE_GUIDE_CHARTS[activeChartKey];
   const isTrouser = activeChart.garmentCategory === "trouser";
   const unitSuffix = unitSystem === "in" ? '"' : "";
@@ -60,15 +54,18 @@ const SizeGuideDrawer = ({
       {/* Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/20 z-40 transition-opacity duration-300"
+          className="fixed inset-0 bg-black/25 z-[55] overscroll-contain transition-opacity duration-300"
           onClick={onClose}
         />
       )}
 
       {/* Drawer */}
       <div
-        className={`fixed top-0 right-0 h-screen w-full lg:w-[35%] bg-ivory z-50 overflow-y-auto transition-transform duration-300 ease-out ${
-          isOpen ? "translate-x-0" : "translate-x-full"
+        aria-hidden={!isOpen}
+        className={`fixed top-0 right-0 h-screen w-full sm:w-[460px] lg:w-[520px] max-w-[100vw] bg-ivory z-[60] overflow-y-auto overscroll-contain shadow-2xl transition-transform duration-300 ease-out ${
+          isOpen
+            ? "translate-x-0 visible pointer-events-auto"
+            : "translate-x-full invisible pointer-events-none"
         }`}
       >
         {/* Header */}
@@ -103,11 +100,11 @@ const SizeGuideDrawer = ({
         </div>
 
         {/* Content */}
-        <div className="px-6 md:px-8 py-8">
+        <div className="min-w-0 px-5 sm:px-7 py-7">
           {/* Size Chart Section */}
-          <div className="mb-12">
+          <div className="mb-10 min-w-0">
             {/* Header with Title and Toggle */}
-            <div className="flex items-start justify-between gap-4 mb-5">
+            <div className="flex items-start justify-between gap-4 mb-6">
               <div>
                 <h3
                   className="text-charcoal"
@@ -167,44 +164,16 @@ const SizeGuideDrawer = ({
               </div>
             </div>
 
-            {/* Garment Chart Switcher */}
-            <div className="flex flex-wrap gap-2 mb-6">
-              {CHART_TABS.map((tab) => {
-                const isSelected = activeChartKey === tab.key;
-                return (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() =>
-                      setManualChart({ productId: product?.id, key: tab.key })
-                    }
-                    className={`px-3 py-1.5 text-xs tracking-wider uppercase border transition-colors ${
-                      isSelected
-                        ? "border-charcoal bg-charcoal text-white"
-                        : "border-stone/25 text-charcoal/75 hover:border-charcoal/50"
-                    }`}
-                    style={{
-                      fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                      fontSize: "12px",
-                      letterSpacing: "0.08em",
-                    }}
-                  >
-                    {tab.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
-
             {/* Size Chart Table */}
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse">
+            <div className="w-full min-w-0 overflow-x-auto sm:overflow-x-visible">
+              <table className="w-full border-collapse table-auto">
                 <thead>
                   <tr className="border-b border-stone/20">
                     <th
-                      className="text-left py-3 px-2 text-charcoal/60 whitespace-nowrap"
+                      className="text-left py-2.5 px-1.5 text-charcoal/60 whitespace-nowrap"
                       style={{
                         fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                        fontSize: "15px",
+                        fontSize: "14px",
                         fontWeight: 400,
                       }}
                     >
@@ -216,11 +185,11 @@ const SizeGuideDrawer = ({
                           (col) => (
                             <th
                               key={col}
-                              className="text-left py-3 px-2 text-charcoal/60 whitespace-nowrap"
+                              className="text-left py-2.5 px-1.5 text-charcoal/60 whitespace-nowrap"
                               style={{
                                 fontFamily:
                                   "'Cormorant Garamond', 'Canela', serif",
-                                fontSize: "15px",
+                                fontSize: "14px",
                                 fontWeight: 400,
                               }}
                             >
@@ -241,11 +210,11 @@ const SizeGuideDrawer = ({
                         ].map((col) => (
                           <th
                             key={col}
-                            className="text-left py-3 px-2 text-charcoal/60 whitespace-nowrap"
+                            className="text-left py-2.5 px-1.5 text-charcoal/60 whitespace-nowrap"
                             style={{
                               fontFamily:
                                 "'Cormorant Garamond', 'Canela', serif",
-                              fontSize: "15px",
+                              fontSize: "14px",
                               fontWeight: 400,
                             }}
                           >
@@ -263,10 +232,10 @@ const SizeGuideDrawer = ({
                       className="border-b border-stone/10 hover:bg-charcoal/2 transition-colors"
                     >
                       <td
-                        className="py-3.5 px-2 text-charcoal font-medium whitespace-nowrap"
+                        className="py-3 px-1.5 text-charcoal font-medium whitespace-nowrap"
                         style={{
                           fontFamily: "'Cormorant Garamond', 'Canela', serif",
-                          fontSize: "15px",
+                          fontSize: "14px",
                           fontWeight: 500,
                         }}
                       >
@@ -284,11 +253,11 @@ const SizeGuideDrawer = ({
                           ].map((val, idx) => (
                             <td
                               key={idx}
-                              className="py-3.5 px-2 text-charcoal/80 whitespace-nowrap"
+                              className="py-3 px-1.5 text-charcoal/80 whitespace-nowrap"
                               style={{
                                 fontFamily:
                                   "'Cormorant Garamond', 'Canela', serif",
-                                fontSize: "15px",
+                                fontSize: "14px",
                                 fontWeight: 400,
                               }}
                             >
@@ -310,11 +279,11 @@ const SizeGuideDrawer = ({
                           ].map((val, idx) => (
                             <td
                               key={idx}
-                              className="py-3.5 px-2 text-charcoal/80 whitespace-nowrap"
+                              className="py-3 px-1.5 text-charcoal/80 whitespace-nowrap"
                               style={{
                                 fontFamily:
                                   "'Cormorant Garamond', 'Canela', serif",
-                                fontSize: "15px",
+                                fontSize: "14px",
                                 fontWeight: 400,
                               }}
                             >

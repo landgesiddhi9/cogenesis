@@ -112,14 +112,16 @@ const MegaMenuPanel = ({ isOpen, onClose, activeCategory }: MegaMenuPanelProps) 
   return (
     <div className="flex justify-center w-full">
       <div
-        className="w-full mb-6 bg-[#FAFAFA] rounded-b-2xl shadow-2xl overflow-hidden"
+        className={`w-full mb-6 bg-[#FAFAFA] rounded-b-2xl overflow-hidden ${
+          isOpen ? "shadow-2xl" : ""
+        }`}
         style={{
           opacity: isOpen ? 1 : 0,
           transform: isOpen
             ? "translateY(0) scale(1)"
             : "translateY(-12px) scale(0.98)",
           transition: `opacity ${DURATION}ms ${EASE_LUXURY}, transform ${DURATION}ms ${EASE_LUXURY}`,
-          willChange: "transform, opacity",
+          willChange: isOpen ? "transform, opacity" : "auto",
         }}
       >
         <div className="relative px-6 md:px-12 lg:px-14 py-6 md:py-8 lg:py-10">

@@ -338,11 +338,11 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
 
   return (
     <div className="bg-ivory min-h-screen">
-      {/* Main Product Section with Sticky Info Panel */}
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 py-16 md:py-24">
-        <div className="grid grid-cols-1 lg:grid-cols-[65%_35%] gap-12 lg:gap-20">
+      {/* Main Product Section with Sticky Info Panel (scoped strictly to this section) */}
+      <section className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 pt-8 pb-14 md:pt-12 md:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-10 lg:gap-12 xl:gap-16 items-start">
           {/* Left Side - Image Gallery */}
-          <div className="h-full">
+          <div className="min-w-0 w-full">
             <ImageGallery
               product={product}
               selectedColor={selectedColor}
@@ -351,7 +351,7 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
           </div>
 
           {/* Right Side - Sticky Product Info Panel */}
-          <div className="sticky top-20 h-fit lg:pr-16">
+          <div className="min-w-0 w-full lg:sticky lg:top-24 lg:self-start">
             <ProductInfo
               product={product}
               selectedColor={selectedColor}
@@ -380,7 +380,7 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
             </div>
 
             {/* Accordions in the sticky panel */}
-            <div className="mt-16 space-y-0">
+            <div className="mt-12 space-y-0">
               <ProductAccordion
                 title="Product Details"
                 content={productDescriptionLines}
@@ -408,17 +408,15 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Related Products */}
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 py-16 border-t border-[#e7e1d8]">
+      <section className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 py-12 md:py-16 border-t border-[#e7e1d8]">
         <RelatedProducts currentProduct={product} />
-      </div>
+      </section>
 
-      {/* Recently Viewed */}
-      <div className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 py-16 border-t border-[#e7e1d8]">
-        <RecentlyViewed currentProductId={product.id} />
-      </div>
+      {/* Recently Viewed (renders its own section wrapper only when non-empty) */}
+      <RecentlyViewed currentProductId={product.id} />
     </div>
   );
 };
