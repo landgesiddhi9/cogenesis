@@ -175,7 +175,7 @@ const Navbar = () => {
             {/* Center logo - monogram + wordmark */}
             <a
               href="/"
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-60 flex items-center gap-1"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-60 flex items-center gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-charcoal/40 rounded-sm"
               id="navbar-logo"
             >
               <img
@@ -358,7 +358,7 @@ const Navbar = () => {
       {/* Menu — desktop mega menu or mobile drawer */}
       {createPortal(
         <>
-          {/* Desktop mega menu — hidden on mobile */}
+          {/* Desktop mega menu — hidden on mobile and strictly hidden when closed to avoid top-center scroll artifacts */}
           <div
             className="hidden md:block fixed inset-0 z-100 top-[68px] md:top-16"
             id="navbar-dropdown"
@@ -366,6 +366,10 @@ const Navbar = () => {
             inert={!menuOpen}
             style={{
               pointerEvents: menuOpen ? "auto" : "none",
+              visibility: menuOpen ? "visible" : "hidden",
+              transition: menuOpen
+                ? "visibility 0s linear 0s"
+                : "visibility 0s linear 400ms",
             }}
           >
             {/* Backdrop */}

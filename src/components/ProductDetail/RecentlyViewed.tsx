@@ -47,8 +47,8 @@ const RecentlyViewed = ({ currentProductId }: RecentlyViewedProps) => {
   }
 
   return (
-    <div>
-      <h2 className="font-display text-3xl md:text-4xl text-charcoal mb-12 font-light">
+    <section className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 py-12 md:py-16 border-t border-[#e7e1d8]">
+      <h2 className="font-display text-3xl md:text-4xl text-charcoal mb-8 md:mb-10 font-light">
         Recently Viewed
       </h2>
 
@@ -62,7 +62,7 @@ const RecentlyViewed = ({ currentProductId }: RecentlyViewedProps) => {
           />
         ))}
       </div>
-    </div>
+    </section>
   );
 };
 

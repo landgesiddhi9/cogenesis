@@ -60,7 +60,7 @@ const RelatedProducts = ({ currentProduct }: RelatedProductsProps) => {
 
   return (
     <div>
-      <h2 className="font-display text-3xl md:text-4xl text-charcoal mb-12 font-light">
+      <h2 className="font-display text-3xl md:text-4xl text-charcoal mb-8 md:mb-10 font-light">
         You May Also Like
       </h2>
 
