@@ -158,11 +158,11 @@ const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
         </button>
       </div>
 
-      <div className="h-[44dvh] min-h-[220px] max-h-[360px] shrink-0 bg-[#EDE4D6] px-4 pt-3 pb-2 flex items-center justify-center">
+      <div className="h-[44dvh] min-h-[220px] max-h-[360px] shrink-0 bg-transparent px-4 pt-3 pb-2 flex items-center justify-center">
         <img
           src={CATEGORY_PREVIEW_IMAGES[expandedSection ?? "men"]}
           alt={`${(expandedSection ?? "men").toUpperCase()} category preview`}
-          className="h-full w-full object-contain"
+          className="h-full w-full object-contain bg-transparent"
         />
       </div>
 
