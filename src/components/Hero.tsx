@@ -78,7 +78,7 @@ const Hero: React.FC<HeroProps> = ({
       )}
 
       {/* CTA button — centered near bottom of hero */}
-      <div className="absolute bottom-20 md:bottom-24 left-[calc(10%-1cm)] z-30">
+      <div className="absolute bottom-20 md:bottom-24 left-[max(1.5rem,calc(10%-1cm))] z-30">
         <button
           type="button"
           onClick={() => navigate('/men/view-all')}

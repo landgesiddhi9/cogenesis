@@ -1,5 +1,3 @@
-import { getSession } from "../utils/auth";
-import { mockReturns } from "../data/mockData";
 import type { ReturnRequest } from "../types";
 
 const statusColor = (status: ReturnRequest["status"]) => {
@@ -103,8 +101,8 @@ const ReturnCard = ({ ret }: { ret: ReturnRequest }) => {
 };
 
 const ReturnsPage = () => {
-  const session = getSession();
-  const returns = session?.provider === "mock" ? mockReturns : [];
+  // Returns are not connected to Shopify yet; never show sample data.
+  const returns: ReturnRequest[] = [];
 
   return (
     <main className="bg-ivory min-h-[100svh] pb-16">

@@ -9,7 +9,7 @@ const ALLOWED_EXACT_ORIGINS = new Set([
 ]);
 
 const ALLOWED_LOCAL_HOSTNAMES = new Set(["localhost", "127.0.0.1"]);
-const ALLOWED_DEV_PORTS = new Set(["5173", "3000", "3001", "4173"]);
+const ALLOWED_DEV_PORTS = new Set(["5173", "5174", "3000", "3001", "4173"]);
 
 const RATE_LIMIT_WINDOW_SECONDS = 60; // 1 minute window
 const RATE_LIMIT_MAX_REQUESTS = 10;   // 10 requests per minute
@@ -22,7 +22,7 @@ let hasLoggedProductionWarning = false;
 setInterval(() => {
   const now = Date.now();
   for (const [key, record] of localRateLimitMap.entries()) {
-    if (now - record.resetTime > RATE_LIMIT_WINDOW_SECONDS * 1000) {
+    if (now - record.resetTime > (record.windowSeconds || RATE_LIMIT_WINDOW_SECONDS) * 1000) {
       localRateLimitMap.delete(key);
     }
   }
@@ -153,8 +153,15 @@ export function getClientIp(reqOrHeaders) {
  * Evaluates rate limit for a client IP using an atomic Redis script or in-memory fallback.
  * Fixes TTL reset: expiry is set only on window initialization (when count === 1).
  */
-export async function checkRateLimit(ip) {
-  const safeIp = (ip || "unknown").replace(/[^a-zA-Z0-9:._-]/g, "");
+export async function checkRateLimit(ip, options = {}) {
+  // Defaults keep the chat limit (10 per minute). Other endpoints pass their
+  // own prefix/limit/window so their counters are separate.
+  const {
+    prefix = "chat_rl",
+    maxRequests = RATE_LIMIT_MAX_REQUESTS,
+    windowSeconds = RATE_LIMIT_WINDOW_SECONDS,
+  } = options;
+  const safeIp = `${prefix}:${(ip || "unknown").replace(/[^a-zA-Z0-9:._-]/g, "")}`;
   const now = Date.now();
 
   const upstashUrl = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
@@ -163,7 +170,7 @@ export async function checkRateLimit(ip) {
   // 1. Upstash Redis / Vercel KV Atomic Rate Limiter
   if (upstashUrl && upstashToken) {
     try {
-      const key = `chat_rl:${safeIp}`;
+      const key = safeIp;
 
       // Atomic Lua script: INCR and only set EXPIRE on first hit (c == 1). Return {current, ttl}.
       const luaScript =
@@ -178,7 +185,7 @@ export async function checkRateLimit(ip) {
           Authorization: `Bearer ${upstashToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(["EVAL", luaScript, 1, key, RATE_LIMIT_WINDOW_SECONDS]),
+        body: JSON.stringify(["EVAL", luaScript, 1, key, windowSeconds]),
         signal: AbortSignal.timeout(1500),
       });
 
@@ -187,14 +194,14 @@ export async function checkRateLimit(ip) {
         // Upstash EVAL returns array [count, ttl] in json.result
         const [currentCount, ttl] = Array.isArray(json?.result)
           ? json.result
-          : [1, RATE_LIMIT_WINDOW_SECONDS];
+          : [1, windowSeconds];
 
-        const allowed = currentCount <= RATE_LIMIT_MAX_REQUESTS;
-        const resetSeconds = typeof ttl === "number" && ttl > 0 ? ttl : RATE_LIMIT_WINDOW_SECONDS;
+        const allowed = currentCount <= maxRequests;
+        const resetSeconds = typeof ttl === "number" && ttl > 0 ? ttl : windowSeconds;
 
         return {
           allowed,
-          remaining: Math.max(0, RATE_LIMIT_MAX_REQUESTS - currentCount),
+          remaining: Math.max(0, maxRequests - currentCount),
           resetSeconds,
           mode: "distributed_redis",
         };
@@ -215,13 +222,13 @@ export async function checkRateLimit(ip) {
 
   let record = localRateLimitMap.get(safeIp);
 
-  if (!record || now - record.resetTime > RATE_LIMIT_WINDOW_SECONDS * 1000) {
-    record = { count: 1, resetTime: now };
+  if (!record || now - record.resetTime > windowSeconds * 1000) {
+    record = { count: 1, resetTime: now, windowSeconds };
     localRateLimitMap.set(safeIp, record);
     return {
       allowed: true,
-      remaining: RATE_LIMIT_MAX_REQUESTS - 1,
-      resetSeconds: RATE_LIMIT_WINDOW_SECONDS,
+      remaining: maxRequests - 1,
+      resetSeconds: windowSeconds,
       mode: "local_memory_fallback",
     };
   }
@@ -229,12 +236,12 @@ export async function checkRateLimit(ip) {
   record.count += 1;
   const resetSeconds = Math.max(
     1,
-    Math.ceil((record.resetTime + RATE_LIMIT_WINDOW_SECONDS * 1000 - now) / 1000)
+    Math.ceil((record.resetTime + windowSeconds * 1000 - now) / 1000)
   );
 
   return {
-    allowed: record.count <= RATE_LIMIT_MAX_REQUESTS,
-    remaining: Math.max(0, RATE_LIMIT_MAX_REQUESTS - record.count),
+    allowed: record.count <= maxRequests,
+    remaining: Math.max(0, maxRequests - record.count),
     resetSeconds,
     mode: "local_memory_fallback",
   };

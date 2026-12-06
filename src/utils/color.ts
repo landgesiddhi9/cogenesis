@@ -1,8 +1,3 @@
-export interface ColorSwatch {
-  name: string;
-  hex: string;
-}
-
 export const COLOR_PALETTE: Record<string, string> = {
   // Monochromes & Neutrals
   white: "#F5F3EE",

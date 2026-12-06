@@ -3,8 +3,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useWishlist } from "../hooks/useWishlist";
 import { useCart } from "../hooks/useCart";
 import { getProductByHandle, getFeaturedProducts } from "../services/product.service";
-import { createCart as serviceCreateCart, cartLinesAdd as serviceCartLinesAdd } from "../services/cart.service";
-import { readCartId, writeCartId, removeCartId } from "../utils/cartStorage";
 import {
   resolveProductVariant,
   getProductSizes,
@@ -12,12 +10,13 @@ import {
   resolveSiblingHandleForColor,
   getFabricComposition,
 } from "../utils/variant";
+import { createCart } from "../services/cart.service";
 import ImageGallery from "../components/ProductDetail/ImageGallery";
 import ProductInfo from "../components/ProductDetail/ProductInfo";
 import ProductAccordion from "../components/ProductDetail/ProductAccordion";
 import RelatedProducts from "../components/ProductDetail/RelatedProducts";
 import RecentlyViewed from "../components/ProductDetail/RecentlyViewed";
-import type { ShopifyCart, ShopifyProduct, ShopifyProductVariant } from "../types";
+import type { ShopifyProduct, ShopifyProductVariant } from "../types";
 
 interface ProductDetailPageProps {
   productHandle?: string;
@@ -41,6 +40,16 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
   const [addingToCart, setAddingToCart] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [buyingNow, setBuyingNow] = useState(false);
+
+  // Coming back from Shopify checkout with Back restores this page from the
+  // browser cache; re-enable Buy Now when that happens.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setBuyingNow(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
   const [prevHandle, setPrevHandle] = useState(activeHandle);
 
   // Pre-load full catalog to identify sibling color products
@@ -234,7 +243,8 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
     }
   };
 
-  // Buy Now: adds variant to cart and navigates directly to Shopify checkoutUrl
+  // Buy Now: checks out only this item, in its own Shopify cart. The shopper's
+  // bag is left untouched, so anything already in it stays for later.
   const handleBuyNow = useCallback(async () => {
     if (!product) {
       showToast("Product not found");
@@ -262,43 +272,25 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
     setBuyingNow(true);
 
     try {
-      let cartId = readCartId();
-      let updatedCart: ShopifyCart | null = null;
+      const buyNowCart = await createCart({
+        lines: [{ merchandiseId: variant.id, quantity }],
+      });
 
-      if (cartId) {
-        try {
-          updatedCart = await serviceCartLinesAdd(cartId, [
-            { merchandiseId: variant.id, quantity },
-          ]);
-        } catch {
-          removeCartId();
-          cartId = null;
-        }
-      }
-
-      if (!cartId || !updatedCart) {
-        const newCart = await serviceCreateCart({
-          lines: [{ merchandiseId: variant.id, quantity }],
-        });
-        writeCartId(newCart.id);
-        updatedCart = newCart;
-      }
-
-      if (updatedCart?.checkoutUrl) {
-        window.location.href = updatedCart.checkoutUrl;
+      if (buyNowCart.checkoutUrl) {
+        window.location.href = buyNowCart.checkoutUrl;
       } else {
-        navigate("/cart");
+        throw new Error("Checkout is unavailable right now. Please try again.");
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to proceed to checkout. Please try again.";
       showToast(msg);
       setBuyingNow(false);
     }
-  }, [product, selectedSize, selectedColor, activeVariant, quantity, buyingNow, navigate, showToast]);
+  }, [product, selectedSize, selectedColor, activeVariant, quantity, buyingNow, showToast]);
 
   if (loading) {
     return (
-      <div className="w-full h-screen flex items-center justify-center bg-ivory">
+      <div className="w-full min-h-[100svh] flex items-center justify-center bg-ivory">
         <p className="text-charcoal text-lg font-sans">Loading...</p>
       </div>
     );
@@ -306,7 +298,7 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
 
   if (error || !product) {
     return (
-      <div className="w-full h-screen flex flex-col items-center justify-center bg-ivory px-6 text-center">
+      <div className="w-full min-h-[100svh] flex flex-col items-center justify-center bg-ivory px-6 text-center">
         <p className="text-charcoal text-lg font-sans mb-4">
           {error || "Product not found"}
         </p>
@@ -337,9 +329,9 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
     .join("\n");
 
   return (
-    <div className="bg-ivory min-h-screen">
+    <div className="bg-ivory min-h-[100svh]">
       {/* Main Product Section with Sticky Info Panel (scoped strictly to this section) */}
-      <section className="max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 pt-8 pb-14 md:pt-12 md:pb-20">
+      <section className="pdp-section max-w-[1600px] mx-auto px-6 md:px-12 lg:px-16 pt-8 pb-14 md:pt-12 md:pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] gap-10 lg:gap-12 xl:gap-16 items-start">
           {/* Left Side - Image Gallery */}
           <div className="min-w-0 w-full">

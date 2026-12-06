@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { getSession } from "../utils/auth";
-import { mockOrders } from "../data/mockData";
-import type { Order } from "../types";
+import { Link } from "react-router-dom";
 import {
   fetchCustomerOrders,
   type CustomerOrder,
@@ -22,19 +21,6 @@ const shopifyStatusColor = (status: string) => {
     return "text-[#aa3a3a] bg-[#f5e8e8]";
   }
   return "text-[#6a5a8a] bg-[#eee8f5]";
-};
-
-const mockStatusColor = (status: Order["status"]) => {
-  switch (status) {
-    case "delivered":
-      return "text-[#2a7a4a] bg-[#e8f5ee]";
-    case "shipped":
-      return "text-[#8a6a20] bg-[#faf1dd]";
-    case "processing":
-      return "text-[#6a5a8a] bg-[#eee8f5]";
-    case "cancelled":
-      return "text-[#aa3a3a] bg-[#f5e8e8]";
-  }
 };
 
 const formatStatus = (status: string) =>
@@ -133,74 +119,6 @@ const ShopifyOrderCard = ({ order }: { order: CustomerOrder }) => {
   );
 };
 
-const MockOrderCard = ({ order }: { order: Order }) => {
-  const itemCount = order.items.reduce((s, i) => s + i.quantity, 0);
-
-  return (
-    <div className="border border-[#e4e1db] bg-ivory">
-      {/* Order header */}
-      <div className="flex items-center justify-between px-5 py-3 border-b border-[#e4e1db]">
-        <div className="flex items-center gap-4">
-          <span className="font-sans text-[12px] font-semibold tracking-[0.04em] text-[#111]">
-            {order.id}
-          </span>
-          <span className="font-sans text-[11px] text-[#999]">
-            {new Date(order.orderDate).toLocaleDateString("en-IN", {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
-          </span>
-        </div>
-        <div className="flex items-center gap-4">
-          <span
-            className={`font-sans text-[10px] font-semibold uppercase tracking-[0.12em] px-3 py-1 rounded-full ${mockStatusColor(order.status)}`}
-          >
-            {order.status}
-          </span>
-          <span className="font-sans text-[12px] text-[#888] tracking-[0.02em] tabular-nums">
-            ₹{order.total.toLocaleString("en-IN")}
-          </span>
-        </div>
-      </div>
-
-      {/* Order items */}
-      <div className="divide-y divide-[#f0eee8]">
-        {order.items.map((item, i) => (
-          <div key={i} className="flex items-center gap-4 px-5 py-3">
-            <div className="w-14 h-[70px] flex-shrink-0 bg-[#f5f0eb] overflow-hidden">
-              <img
-                src={item.image}
-                alt={item.imageAlt}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-sans text-[13px] text-[#111] truncate leading-snug">
-                {item.title}
-              </p>
-              <p className="font-sans text-[11px] text-[#999] mt-0.5">
-                Size: {item.size} / Qty: {item.quantity}
-              </p>
-            </div>
-            <span className="font-sans text-[12px] text-[#888] tracking-[0.02em] tabular-nums flex-shrink-0">
-              ₹{(item.price * item.quantity).toLocaleString("en-IN")}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      {/* Item count */}
-      <div className="px-5 py-2 bg-ivory border-t border-[#e4e1db]">
-        <span className="font-sans text-[10px] text-[#aaa] uppercase tracking-[0.1em]">
-          {itemCount} {itemCount === 1 ? "item" : "items"}
-        </span>
-      </div>
-    </div>
-  );
-};
-
 const PurchasesPage = () => {
   const session = getSession();
   const isShopify = session?.provider === "shopify";
@@ -285,20 +203,21 @@ const PurchasesPage = () => {
             ))}
           </section>
         )
-      ) : mockOrders.length === 0 ? (
-        <section className="flex flex-col items-center justify-center pt-10 pb-16 px-6">
-          <h2 className="font-sans text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111] mb-4">
-            No purchases yet
-          </h2>
-          <p className="font-sans text-[12px] text-[#999]">
-            Your order history will appear here.
-          </p>
-        </section>
       ) : (
-        <section className="px-6 md:px-10 max-w-3xl mx-auto space-y-4">
-          {mockOrders.map((order) => (
-            <MockOrderCard key={order.id} order={order} />
-          ))}
+        // Orders only exist for Shopify customer accounts; never show sample data.
+        <section className="flex flex-col items-center justify-center pt-10 pb-16 px-6 text-center">
+          <h2 className="font-sans text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111] mb-4">
+            Sign in to see your orders
+          </h2>
+          <p className="font-sans text-[12px] text-[#999] mb-6">
+            Your order history will appear here once you sign in.
+          </p>
+          <Link
+            to="/login"
+            className="font-sans text-[11px] tracking-[0.18em] uppercase text-[#65220e] border-b border-[#65220e]/50 hover:border-[#65220e] transition-colors duration-200"
+          >
+            Sign in
+          </Link>
         </section>
       )}
     </main>

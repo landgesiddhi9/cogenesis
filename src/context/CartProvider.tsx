@@ -42,12 +42,11 @@ export const CartProvider = ({ children }: CartProviderProps) => {
           setCart(null);
         }
       })
-      .catch(() => {
+      .catch((err: unknown) => {
         if (!active) return;
 
-        removeCartId();
-        setCartId(null);
-        setCart(null);
+        // Network/API failure: keep the stored cart ID so the bag is not lost.
+        setError(err instanceof Error ? err.message : "Failed to load your bag.");
       })
       .finally(() => {
         if (active) {
@@ -111,11 +110,8 @@ export const CartProvider = ({ children }: CartProviderProps) => {
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to fetch cart.";
 
+      // Network/API failure: keep the stored cart ID so the bag is not lost.
       setError(message);
-
-      removeCartId();
-      setCartId(null);
-      setCart(null);
 
       return null;
     } finally {
@@ -124,36 +120,33 @@ export const CartProvider = ({ children }: CartProviderProps) => {
   }, []);
 
   const addToCart = useCallback(async (merchandiseId: string, quantity: number = 1) => {
-    if (processingRef.current) return;
+    if (processingRef.current) return null;
 
     processingRef.current = true;
     setProcessing(true);
     setError(null);
 
     try {
-      let currentCartId = readCartId();
+      const currentCartId = readCartId();
       let updatedCart: ShopifyCart | null = null;
 
       if (currentCartId) {
-        try {
-          updatedCart = await serviceCartLinesAdd(currentCartId, [{ merchandiseId, quantity }]);
-        } catch {
-          // Stored cart may be expired or deleted on Shopify; reset and create a new cart
-          removeCartId();
-          currentCartId = null;
-        }
+        // Errors (network, stock limits) propagate and keep the existing bag.
+        // A null cart means Shopify no longer has it (expired or checked out),
+        // so only then do we start a new one.
+        updatedCart = await serviceCartLinesAdd(currentCartId, [{ merchandiseId, quantity }]);
+        if (!updatedCart) removeCartId();
       }
 
-      if (!currentCartId || !updatedCart) {
+      if (!updatedCart) {
         const newCart = await serviceCreateCart({ lines: [{ merchandiseId, quantity }] });
         writeCartId(newCart.id);
         setCartId(newCart.id);
         updatedCart = newCart;
       }
 
-      if (updatedCart) {
-        setCart(updatedCart);
-      }
+      setCart(updatedCart);
+      return updatedCart;
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to add item to cart.";
 

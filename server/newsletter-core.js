@@ -1,3 +1,5 @@
+import { isChatOriginAllowed } from "./chat-security.js";
+
 const NEWSLETTER_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SHOPIFY_ADMIN_API_VERSION = "2026-10";
 const SHOPIFY_REQUEST_TIMEOUT_MS = 8_000;
@@ -13,6 +15,19 @@ const NEWSLETTER_ALLOWED_ORIGINS = new Set([
   "https://cogenesis.in",
 ]);
 
+// Exact lookup by email. Unlike the customers(query:) search, this doesn't
+// depend on Shopify's search index, which can lag behind and miss customers.
+const CUSTOMER_BY_EMAIL_QUERY = `
+  query NewsletterCustomerByEmail($email: String!) {
+    customerByIdentifier(identifier: { emailAddress: $email }) {
+      id
+      email
+      emailMarketingConsent {
+        marketingState
+      }
+    }
+  }
+`;
 const FIND_CUSTOMER_QUERY = `
   query FindNewsletterCustomer($query: String!) {
     customers(first: 2, query: $query) {
@@ -75,9 +90,19 @@ class ShopifyRequestError extends Error {
   }
 }
 
+// Signups per IP: 5 per 10 minutes. Stops scripts from subscribing lists of
+// other people's emails to the store.
+export const NEWSLETTER_RATE_LIMIT = {
+  prefix: "newsletter_rl",
+  maxRequests: 5,
+  windowSeconds: 600,
+};
+
 export function isNewsletterOriginAllowed(origin) {
+  // Production domains, plus the same dev/preview origins the chat API allows.
   return (
-    typeof origin === "string" && NEWSLETTER_ALLOWED_ORIGINS.has(origin)
+    typeof origin === "string" &&
+    (NEWSLETTER_ALLOWED_ORIGINS.has(origin) || isChatOriginAllowed(origin))
   );
 }
 
@@ -255,6 +280,10 @@ async function shopifyGraphql(config, query, variables) {
 }
 
 async function findShopifyCustomer(config, email) {
+  const exact = await shopifyGraphql(config, CUSTOMER_BY_EMAIL_QUERY, { email });
+  if (exact.customerByIdentifier) return exact.customerByIdentifier;
+
+  // Fallback: search. Also catches customers whose stored email differs only in case.
   const data = await shopifyGraphql(config, FIND_CUSTOMER_QUERY, {
     query: `email:${JSON.stringify(email)}`,
   });
@@ -316,27 +345,39 @@ function consentInput() {
   };
 }
 
-async function subscribeShopifyCustomer(config, email) {
-  const customer = await findShopifyCustomer(config, email);
-  if (customer?.emailMarketingConsent?.marketingState === "SUBSCRIBED") {
+async function updateCustomerConsent(config, customer) {
+  if (customer.emailMarketingConsent?.marketingState === "SUBSCRIBED") {
     return;
   }
+  const data = await shopifyGraphql(config, UPDATE_EMAIL_CONSENT_MUTATION, {
+    input: {
+      customerId: customer.id,
+      emailMarketingConsent: consentInput(),
+    },
+  });
+  verifyMutationResult(
+    "customer_consent_update",
+    data.customerEmailMarketingConsentUpdate,
+  );
+}
 
+function isEmailTakenError(userErrors) {
+  return (
+    Array.isArray(userErrors) &&
+    userErrors.length > 0 &&
+    userErrors.every(
+      (error) =>
+        Array.isArray(error?.field) &&
+        error.field.includes("email") &&
+        /taken/i.test(String(error?.message ?? "")),
+    )
+  );
+}
+
+async function subscribeShopifyCustomer(config, email) {
+  const customer = await findShopifyCustomer(config, email);
   if (customer) {
-    const data = await shopifyGraphql(
-      config,
-      UPDATE_EMAIL_CONSENT_MUTATION,
-      {
-        input: {
-          customerId: customer.id,
-          emailMarketingConsent: consentInput(),
-        },
-      },
-    );
-    verifyMutationResult(
-      "customer_consent_update",
-      data.customerEmailMarketingConsentUpdate,
-    );
+    await updateCustomerConsent(config, customer);
     return;
   }
 
@@ -346,6 +387,18 @@ async function subscribeShopifyCustomer(config, email) {
       emailMarketingConsent: consentInput(),
     },
   });
+
+  // The customer exists after all (the lookup missed them): subscribe the
+  // existing customer instead of failing.
+  if (isEmailTakenError(data.customerCreate?.userErrors)) {
+    const existing = await findShopifyCustomer(config, email);
+    if (!existing) {
+      throw new ShopifyRequestError("customer_exists_but_not_found");
+    }
+    await updateCustomerConsent(config, existing);
+    return;
+  }
+
   verifyMutationResult("customer_create", data.customerCreate);
 }
 

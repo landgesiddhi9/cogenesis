@@ -33,6 +33,11 @@ export interface CartCreateInput {
   }>;
 }
 
+/** True when Shopify reports that the cart itself no longer exists (expired or checked out). */
+function isMissingCartError(userErrors?: Array<{ message: string; field?: string[] }>): boolean {
+  return Boolean(userErrors?.some((e) => e.field?.[0] === "cartId"));
+}
+
 function handleUserErrors(userErrors?: Array<{ message: string; field?: string[] }>) {
   if (userErrors && userErrors.length > 0) {
     const errorMsg = userErrors.map((e) => e.message).join("; ");
@@ -174,6 +179,8 @@ export async function cartLinesAdd(
     options,
   );
 
+  // Missing cart -> null so the caller can start a new one; other errors throw.
+  if (isMissingCartError(data.cartLinesAdd.userErrors)) return null;
   handleUserErrors(data.cartLinesAdd.userErrors);
 
   return data.cartLinesAdd.cart ? mapCart(data.cartLinesAdd.cart) : null;

@@ -44,7 +44,25 @@ interface PendingOAuthRequest {
 const OIDC_DISCOVERY_SUFFIX = "/.well-known/openid-configuration";
 const CUSTOMER_API_DISCOVERY_SUFFIX = "/.well-known/customer-account-api";
 const PENDING_OAUTH_KEY = "cogenesis_shopify_oauth_pending";
-export const CUSTOMER_AUTH_REDIRECT_URI = "https://cogenesis.in/account/authorize";
+const PRODUCTION_ORIGIN = "https://cogenesis.in";
+
+/**
+ * The site address Shopify sends customers back to. Uses the address the
+ * customer is on (so www.cogenesis.in, cogenesis.in and a Vercel preview each
+ * come back to themselves and keep their sign-in session). Shopify only
+ * accepts https addresses, so plain-http local dev falls back to production.
+ * Every address used here must be listed in Shopify admin under
+ * Customer Account API > Application setup (callback URIs and logout URLs).
+ */
+const getAuthOrigin = (): string => {
+  const { origin, protocol } = window.location;
+  return protocol === "https:" ? origin : PRODUCTION_ORIGIN;
+};
+
+export const getCustomerAuthRedirectUri = (): string =>
+  `${getAuthOrigin()}/account/authorize`;
+
+export const getPostLogoutRedirectUri = (): string => `${getAuthOrigin()}/`;
 
 let openIdDiscoveryPromise: Promise<OpenIdConfiguration> | null = null;
 let customerApiDiscoveryPromise: Promise<CustomerAccountApiConfiguration> | null = null;
@@ -188,11 +206,12 @@ export async function startShopifyCustomerAuth(): Promise<void> {
   const codeVerifier = generateCodeVerifier();
   const codeChallenge = await generateCodeChallenge(codeVerifier);
 
+  const redirectUri = getCustomerAuthRedirectUri();
   const pending: PendingOAuthRequest = {
     state,
     nonce,
     codeVerifier,
-    redirectUri: CUSTOMER_AUTH_REDIRECT_URI,
+    redirectUri,
   };
   sessionStorage.setItem(PENDING_OAUTH_KEY, JSON.stringify(pending));
 
@@ -200,7 +219,7 @@ export async function startShopifyCustomerAuth(): Promise<void> {
     client_id: getClientId(),
     response_type: "code",
     scope: "openid email customer-account-api:full",
-    redirect_uri: CUSTOMER_AUTH_REDIRECT_URI,
+    redirect_uri: redirectUri,
     state,
     nonce,
     code_challenge: codeChallenge,
@@ -363,7 +382,7 @@ export async function logoutFromShopify(): Promise<void> {
   const idToken = getShopifyIdToken();
   const configuration = await discoverOpenIdConfiguration();
   const parameters = new URLSearchParams({
-    post_logout_redirect_uri: "https://cogenesis.in/",
+    post_logout_redirect_uri: getPostLogoutRedirectUri(),
   });
   if (idToken) parameters.set("id_token_hint", idToken);
   const logoutUrl = `${configuration.end_session_endpoint}?${parameters.toString()}`;

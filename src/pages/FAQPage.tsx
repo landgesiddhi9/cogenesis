@@ -215,7 +215,7 @@ const FAQPage = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="md:w-[25%] md:sticky md:top-24 md:self-start md:max-h-[calc(100vh-8rem)] md:overflow-y-auto"
+            className="md:w-[25%] md:sticky md:top-24 md:self-start md:max-h-[calc(100svh-8rem)] md:overflow-y-auto"
           >
             <nav className="flex flex-row md:flex-col gap-1 overflow-x-auto md:overflow-x-visible pb-4 md:pb-0 scrollbar-hide">
               {faqData.map((category) => (

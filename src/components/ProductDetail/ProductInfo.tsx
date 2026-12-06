@@ -55,7 +55,7 @@ const ProductInfo = ({
     ?.toUpperCase();
 
   return (
-    <div className="space-y-0 px-6 md:px-10 lg:px-14">
+    <div className="pdp-info space-y-0 px-6 md:px-10 lg:px-14">
       {/* Product Name - Editorial Serif */}
       <h1
         className="text-charcoal font-light"

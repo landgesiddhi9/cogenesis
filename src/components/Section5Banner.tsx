@@ -9,7 +9,7 @@ const Section5Banner = () => {
       <HomepageProductLink productKey="section5">
         <div
           className="relative w-full overflow-hidden"
-          style={{ maxWidth: '1440px', height: 'clamp(420px, 58vw, 760px)', margin: '0 auto' }}
+          style={{ maxWidth: '1440px', height: 'clamp(320px, min(58vw, calc(100svh - 12rem)), 760px)', margin: '0 auto' }}
         >
           <img
             src="/images/section5image.jpg"

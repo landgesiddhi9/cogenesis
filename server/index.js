@@ -1,16 +1,16 @@
 import express from "express";
 import cors from "cors";
 import {
+  NEWSLETTER_RATE_LIMIT,
   isNewsletterOriginAllowed,
   subscribeNewsletter,
   validateNewsletterPayload,
 } from "./newsletter-core.js";
-import { handleChatMessage } from "./chat-service.js";
+import { handleChatMessage, resolveGeminiModel } from "./chat-service.js";
 import { isChatOriginAllowed, getClientIp, checkRateLimit } from "./chat-security.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 const chatCors = cors({
   origin(origin, callback) {
@@ -34,13 +34,23 @@ const newsletterCors = cors({
 });
 const newsletterJsonParser = express.json({ limit: "2kb" });
 
-app.all("/api/newsletter", newsletterCors, (req, res) => {
+app.all("/api/newsletter", newsletterCors, async (req, res) => {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({
       status: "error",
       code: "method_not_allowed",
     });
+  }
+
+  // Only the site itself may subscribe (blocks scripted signups without an Origin).
+  if (!isNewsletterOriginAllowed(req.headers.origin)) {
+    return res.status(403).json({ status: "error", code: "forbidden_origin" });
+  }
+
+  const rate = await checkRateLimit(getClientIp(req), NEWSLETTER_RATE_LIMIT);
+  if (!rate.allowed) {
+    return res.status(429).json({ status: "error", code: "rate_limited" });
   }
 
   if (!req.is("application/json")) {
@@ -86,7 +96,7 @@ app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
     aiConfigured: Boolean(process.env.GEMINI_API_KEY),
-    model: MODEL,
+    model: resolveGeminiModel(),
   });
 });
 
@@ -144,6 +154,6 @@ app.use((err, _req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(
-    `CoGenesis assistant server listening on http://localhost:${PORT} (model: ${MODEL})`
+    `CoGenesis assistant server listening on http://localhost:${PORT} (model: ${resolveGeminiModel()})`
   );
 });

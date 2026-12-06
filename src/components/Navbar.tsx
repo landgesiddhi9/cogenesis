@@ -129,15 +129,15 @@ const Navbar = () => {
     <>
       <nav
         className={`fixed top-0 left-0 right-0 ${menuOpen ? "z-110" : "z-50"
-          } backdrop-blur-md shadow-sm`}
+          } backdrop-blur-md`}
         style={{
           backgroundColor: menuOpen
             ? "#FAFAFA"
             : "rgba(250, 250, 250, 0.95)",
-          borderBottom: menuOpen
-            ? "1px solid #D9D2C7"
-            : "1px solid rgba(122, 113, 104, 0.1)",
-          transition: `background-color ${NAV_BG_DURATION}ms ${EASE}, border-color ${NAV_BG_DURATION}ms ${EASE}`,
+          // Bottom line drawn inside the bar (not a border) so the bar stays
+          // exactly 68px / 64px tall and never overlaps the page below it.
+          boxShadow: `inset 0 -1px 0 ${menuOpen ? "#D9D2C7" : "rgba(122, 113, 104, 0.1)"}, 0 1px 2px 0 rgb(0 0 0 / 0.05)`,
+          transition: `background-color ${NAV_BG_DURATION}ms ${EASE}, box-shadow ${NAV_BG_DURATION}ms ${EASE}`,
         }}
 
       >
