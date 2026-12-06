@@ -1,14 +1,26 @@
 // ── Session management ────────────────────────────────────────────────────────
-// Stores who is currently logged in.
-// Used by: LoginPage (write), AccountPage (read/clear), Navbar (read).
+// Stores who is currently logged in. Only Shopify customer accounts exist.
+// Used by: AccountAuthorizePage (write), AccountPage (read/clear), Navbar (read).
 
 export interface UserSession {
   name: string;
   email: string;
-  provider?: "mock" | "shopify";
+  provider?: "shopify";
 }
 
 const SESSION_KEY = "cogenesis_session";
+// Old browser-only accounts (removed). Held plain-text passwords, so delete it
+// from visitors' browsers if it is still there.
+const LEGACY_LOCAL_ACCOUNTS_KEY = "cogenesis_users";
+
+const purgeLegacyLocalAccounts = (): void => {
+  try {
+    localStorage.removeItem(LEGACY_LOCAL_ACCOUNTS_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+};
+purgeLegacyLocalAccounts();
 const SHOPIFY_ACCESS_TOKEN_KEY = "cogenesis_shopify_access_token";
 const SHOPIFY_ID_TOKEN_KEY = "cogenesis_shopify_id_token";
 
@@ -19,7 +31,13 @@ export const getSession = (): UserSession | null => {
     const session = JSON.parse(
       localStorage.getItem(SESSION_KEY) || "null",
     ) as UserSession | null;
-    if (session?.provider === "shopify" && !getShopifyAccessToken()) {
+    if (!session) return null;
+    // Sessions from the removed browser-only sign-in are not real accounts.
+    if (session.provider !== "shopify") {
+      localStorage.removeItem(SESSION_KEY);
+      return null;
+    }
+    if (!getShopifyAccessToken()) {
       return null;
     }
     return session;

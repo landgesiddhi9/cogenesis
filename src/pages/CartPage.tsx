@@ -119,6 +119,16 @@ const CartPage = () => {
   const [pendingRemovalLineId, setPendingRemovalLineId] = useState<string | null>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
 
+  // Coming back from Shopify checkout with the Back button restores this page
+  // from the browser cache; re-enable the Checkout button when that happens.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setCheckoutLoading(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
+
   // "May Interest You" strip state
   const stripRef = useRef<HTMLDivElement>(null);
   const [stripProducts, setStripProducts] = useState<ShopifyProduct[]>([]);

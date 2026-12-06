@@ -32,6 +32,11 @@ function renderFormattedMessage(text: string) {
         );
       }
 
+      // Only allow normal web links from AI replies (no javascript:, data: etc.)
+      if (!/^https?:\/\//i.test(url)) {
+        return <span key={i}>{label}</span>;
+      }
+
       return (
         <a
           key={i}
@@ -237,9 +242,15 @@ export default function ChatAssistant() {
         body: JSON.stringify({ message: text, history }),
       });
 
-      if (!response.ok) throw new Error(`API error ${response.status}`);
+      const data = (await response.json().catch(() => ({}))) as {
+        reply?: string;
+        error?: string;
+      };
 
-      const data = (await response.json()) as { reply?: string };
+      // Show the server's own message for rate limits, timeouts and outages.
+      if (!response.ok) {
+        throw new Error(data.error || `API error ${response.status}`);
+      }
       const reply =
         data.reply?.trim() ||
         "I couldn't find an answer just now — could you try rephrasing?";
@@ -248,13 +259,19 @@ export default function ChatAssistant() {
         ...prev,
         { id: ++idRef.current, role: "assistant", text: reply, ts: nowTime() },
       ]);
-    } catch {
+    } catch (err) {
+      const serverMessage =
+        err instanceof Error && !err.message.startsWith("API error") && err.message !== "Failed to fetch"
+          ? err.message
+          : "";
       setMessages((prev) => [
         ...prev,
         {
           id: ++idRef.current,
           role: "assistant",
-          text: "I'm sorry — I couldn't reach our styling concierge just now. Please try again in a moment, or reach out to our atelier team directly.",
+          text:
+            serverMessage ||
+            "I'm sorry — I couldn't reach our styling concierge just now. Please try again in a moment, or reach out to our atelier team directly.",
           ts: nowTime(),
         },
       ]);

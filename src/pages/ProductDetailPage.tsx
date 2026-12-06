@@ -3,8 +3,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useWishlist } from "../hooks/useWishlist";
 import { useCart } from "../hooks/useCart";
 import { getProductByHandle, getFeaturedProducts } from "../services/product.service";
-import { createCart as serviceCreateCart, cartLinesAdd as serviceCartLinesAdd } from "../services/cart.service";
-import { readCartId, writeCartId, removeCartId } from "../utils/cartStorage";
 import {
   resolveProductVariant,
   getProductSizes,
@@ -17,7 +15,7 @@ import ProductInfo from "../components/ProductDetail/ProductInfo";
 import ProductAccordion from "../components/ProductDetail/ProductAccordion";
 import RelatedProducts from "../components/ProductDetail/RelatedProducts";
 import RecentlyViewed from "../components/ProductDetail/RecentlyViewed";
-import type { ShopifyCart, ShopifyProduct, ShopifyProductVariant } from "../types";
+import type { ShopifyProduct, ShopifyProductVariant } from "../types";
 
 interface ProductDetailPageProps {
   productHandle?: string;
@@ -262,27 +260,9 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
     setBuyingNow(true);
 
     try {
-      let cartId = readCartId();
-      let updatedCart: ShopifyCart | null = null;
-
-      if (cartId) {
-        try {
-          updatedCart = await serviceCartLinesAdd(cartId, [
-            { merchandiseId: variant.id, quantity },
-          ]);
-        } catch {
-          removeCartId();
-          cartId = null;
-        }
-      }
-
-      if (!cartId || !updatedCart) {
-        const newCart = await serviceCreateCart({
-          lines: [{ merchandiseId: variant.id, quantity }],
-        });
-        writeCartId(newCart.id);
-        updatedCart = newCart;
-      }
+      // Same path as Add to Cart: keeps the existing bag on errors and
+      // updates the bag counter.
+      const updatedCart = await addToCartService(variant.id, quantity);
 
       if (updatedCart?.checkoutUrl) {
         window.location.href = updatedCart.checkoutUrl;
@@ -294,7 +274,7 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
       showToast(msg);
       setBuyingNow(false);
     }
-  }, [product, selectedSize, selectedColor, activeVariant, quantity, buyingNow, navigate, showToast]);
+  }, [product, selectedSize, selectedColor, activeVariant, quantity, buyingNow, navigate, showToast, addToCartService]);
 
   if (loading) {
     return (

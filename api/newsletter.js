@@ -1,4 +1,6 @@
+import { checkRateLimit, getClientIp } from "../server/chat-security.js";
 import {
+  NEWSLETTER_RATE_LIMIT,
   isNewsletterOriginAllowed,
   subscribeNewsletter,
   validateNewsletterPayload,
@@ -59,6 +61,22 @@ async function handleNewsletterRequest(request) {
     return jsonResponse(request, 405, {
       status: "error",
       code: "method_not_allowed",
+    });
+  }
+
+  // Only the site itself may subscribe (blocks scripted signups without an Origin).
+  if (!isNewsletterOriginAllowed(request.headers.get("origin"))) {
+    return jsonResponse(request, 403, {
+      status: "error",
+      code: "forbidden_origin",
+    });
+  }
+
+  const rate = await checkRateLimit(getClientIp(request), NEWSLETTER_RATE_LIMIT);
+  if (!rate.allowed) {
+    return jsonResponse(request, 429, {
+      status: "error",
+      code: "rate_limited",
     });
   }
 

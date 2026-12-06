@@ -1,3 +1,5 @@
+import { isChatOriginAllowed } from "./chat-security.js";
+
 const NEWSLETTER_EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SHOPIFY_ADMIN_API_VERSION = "2026-10";
 const SHOPIFY_REQUEST_TIMEOUT_MS = 8_000;
@@ -75,9 +77,19 @@ class ShopifyRequestError extends Error {
   }
 }
 
+// Signups per IP: 5 per 10 minutes. Stops scripts from subscribing lists of
+// other people's emails to the store.
+export const NEWSLETTER_RATE_LIMIT = {
+  prefix: "newsletter_rl",
+  maxRequests: 5,
+  windowSeconds: 600,
+};
+
 export function isNewsletterOriginAllowed(origin) {
+  // Production domains, plus the same dev/preview origins the chat API allows.
   return (
-    typeof origin === "string" && NEWSLETTER_ALLOWED_ORIGINS.has(origin)
+    typeof origin === "string" &&
+    (NEWSLETTER_ALLOWED_ORIGINS.has(origin) || isChatOriginAllowed(origin))
   );
 }
 

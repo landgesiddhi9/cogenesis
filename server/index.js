@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import {
+  NEWSLETTER_RATE_LIMIT,
   isNewsletterOriginAllowed,
   subscribeNewsletter,
   validateNewsletterPayload,
@@ -34,13 +35,23 @@ const newsletterCors = cors({
 });
 const newsletterJsonParser = express.json({ limit: "2kb" });
 
-app.all("/api/newsletter", newsletterCors, (req, res) => {
+app.all("/api/newsletter", newsletterCors, async (req, res) => {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({
       status: "error",
       code: "method_not_allowed",
     });
+  }
+
+  // Only the site itself may subscribe (blocks scripted signups without an Origin).
+  if (!isNewsletterOriginAllowed(req.headers.origin)) {
+    return res.status(403).json({ status: "error", code: "forbidden_origin" });
+  }
+
+  const rate = await checkRateLimit(getClientIp(req), NEWSLETTER_RATE_LIMIT);
+  if (!rate.allowed) {
+    return res.status(429).json({ status: "error", code: "rate_limited" });
   }
 
   if (!req.is("application/json")) {
