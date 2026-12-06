@@ -231,6 +231,15 @@ body {
     object-fit: cover;
 }
 
+/* Hero photo: on wide screens the photo is cropped top and bottom. Keep the
+   model's head (about 12% down the photo) in frame with some headroom, and
+   take the crop from the bottom (legs) instead. The zoom-in on load grows
+   from the same point so the head isn't clipped while it animates. */
+.section-hero .media-fill img {
+    object-position: 50% 15%;
+    transform-origin: 50% 15%;
+}
+
 /* Horizontal editorial scroll */
 .scroll-strip {
     overflow-x: auto;
