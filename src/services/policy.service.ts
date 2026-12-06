@@ -86,14 +86,3 @@ export function fetchShopifyPolicies(): Promise<AllPolicies> {
 
   return policiesRequest;
 }
-
-/** Fetches all four Shopify store policies in a single GraphQL request (cached). */
-export async function getAllPolicies(): Promise<AllPolicies> {
-  return fetchShopifyPolicies();
-}
-
-/** Fetches a single policy by key. Returns null if not set in Shopify Admin. */
-export async function getPolicy(key: PolicyKey): Promise<ShopifyPolicy | null> {
-  const policies = await getAllPolicies();
-  return policies[key];
-}

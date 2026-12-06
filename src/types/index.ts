@@ -133,22 +133,6 @@ export interface EditorialImage {
   subcaption?: string;
 }
 
-export interface EditorialVideo {
-  src: string;
-  alt: string;
-  poster?: string;
-  /** Used when the primary src fails to load (e.g. file not added yet) */
-  fallbackSrc?: string;
-}
-
-export interface CampaignData {
-  image?: EditorialImage;
-  video?: string;
-  title?: string;
-  subtitle?: string;
-  cta?: string;
-}
-
 export interface OrderItem {
   productId: string;
   title: string;
@@ -157,14 +141,6 @@ export interface OrderItem {
   imageAlt: string;
   size: string;
   quantity: number;
-}
-
-export interface Order {
-  id: string;
-  orderDate: string;
-  items: OrderItem[];
-  total: number;
-  status: "delivered" | "shipped" | "processing" | "cancelled";
 }
 
 export interface ReturnRequest {
