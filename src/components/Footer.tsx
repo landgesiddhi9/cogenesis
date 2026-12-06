@@ -220,7 +220,7 @@ const Footer = () => {
           <div className="flex items-center gap-2.5 mt-2.5">
             {/* Instagram */}
             <a
-              href="https://www.instagram.com/cogenesis"
+              href="https://www.instagram.com/cogenesis.in/"
               target="_blank"
               rel="noopener noreferrer"
               className="w-8 h-8 rounded-full bg-[#65220e] flex items-center justify-center hover:bg-[#5a2a2a] transition-colors duration-300"
@@ -274,7 +274,7 @@ const Footer = () => {
 
             {/* Threads */}
             <a
-              href="https://www.threads.net/@cogenesis"
+              href="https://www.threads.net/@cogenesis.in"
               target="_blank"
               rel="noopener noreferrer"
               className="w-8 h-8 rounded-full bg-[#65220e] flex items-center justify-center hover:bg-[#5a2a2a] transition-colors duration-300"
@@ -503,7 +503,7 @@ const Footer = () => {
               <div className="flex items-center gap-3.5 mt-4">
                 {/* Instagram */}
                 <a
-                  href="https://www.instagram.com/cogenesis"
+                  href="https://www.instagram.com/cogenesis.in/"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-full bg-[#65220e] flex items-center justify-center hover:bg-[#5a2a2a] transition-colors duration-300"
@@ -576,7 +576,7 @@ const Footer = () => {
 
                 {/* Threads */}
                 <a
-                  href="https://www.threads.net/@cogenesis"
+                  href="https://www.threads.net/@cogenesis.in"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-full bg-[#65220e] flex items-center justify-center hover:bg-[#5a2a2a] transition-colors duration-300"
