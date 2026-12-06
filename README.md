@@ -75,7 +75,7 @@ Variables starting with `VITE_` are built into the browser bundle, so they must 
 | Variable | Required | Purpose |
 |---|---|---|
 | `GEMINI_API_KEY` | For chat | Google Gemini API key |
-| `GEMINI_MODEL` | No | Gemini model to use (`gemini-2.x` values are ignored in favour of the default) |
+| `GEMINI_MODEL` | No | Override the chat model. Leave unset to use the default (`gemini-3.5-flash-lite`); retired `gemini-2.x` or invalid values are ignored |
 | `SHOPIFY_STORE_DOMAIN` | For newsletter | Store domain for the Admin API |
 | `SHOPIFY_CLIENT_ID` / `SHOPIFY_CLIENT_SECRET` | For newsletter | Shopify app credentials used to get an Admin API token |
 | `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Recommended in production | Shared chat rate limit (10 messages per minute per IP). `KV_REST_API_URL` / `KV_REST_API_TOKEN` also work |

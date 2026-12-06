@@ -10,6 +10,7 @@ import {
   resolveSiblingHandleForColor,
   getFabricComposition,
 } from "../utils/variant";
+import { createCart } from "../services/cart.service";
 import ImageGallery from "../components/ProductDetail/ImageGallery";
 import ProductInfo from "../components/ProductDetail/ProductInfo";
 import ProductAccordion from "../components/ProductDetail/ProductAccordion";
@@ -39,6 +40,16 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
   const [addingToCart, setAddingToCart] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [buyingNow, setBuyingNow] = useState(false);
+
+  // Coming back from Shopify checkout with Back restores this page from the
+  // browser cache; re-enable Buy Now when that happens.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setBuyingNow(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
   const [prevHandle, setPrevHandle] = useState(activeHandle);
 
   // Pre-load full catalog to identify sibling color products
@@ -232,7 +243,8 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
     }
   };
 
-  // Buy Now: adds variant to cart and navigates directly to Shopify checkoutUrl
+  // Buy Now: checks out only this item, in its own Shopify cart. The shopper's
+  // bag is left untouched, so anything already in it stays for later.
   const handleBuyNow = useCallback(async () => {
     if (!product) {
       showToast("Product not found");
@@ -260,21 +272,21 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
     setBuyingNow(true);
 
     try {
-      // Same path as Add to Cart: keeps the existing bag on errors and
-      // updates the bag counter.
-      const updatedCart = await addToCartService(variant.id, quantity);
+      const buyNowCart = await createCart({
+        lines: [{ merchandiseId: variant.id, quantity }],
+      });
 
-      if (updatedCart?.checkoutUrl) {
-        window.location.href = updatedCart.checkoutUrl;
+      if (buyNowCart.checkoutUrl) {
+        window.location.href = buyNowCart.checkoutUrl;
       } else {
-        navigate("/cart");
+        throw new Error("Checkout is unavailable right now. Please try again.");
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Failed to proceed to checkout. Please try again.";
       showToast(msg);
       setBuyingNow(false);
     }
-  }, [product, selectedSize, selectedColor, activeVariant, quantity, buyingNow, navigate, showToast, addToCartService]);
+  }, [product, selectedSize, selectedColor, activeVariant, quantity, buyingNow, showToast]);
 
   if (loading) {
     return (

@@ -72,7 +72,7 @@ const AccountPage = () => {
     if (session.provider === "shopify") {
       logoutFromShopify().catch(() => {
         clearSession();
-        window.location.assign("https://cogenesis.in/");
+        window.location.assign("/");
       });
       return;
     }

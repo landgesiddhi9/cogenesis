@@ -64,7 +64,7 @@ Navbar (desktop mega menu, mobile drawer, search overlay, bag count), footer (ne
 | P1-3 | **Newsletter could be abused by scripts.** No rate limit, and requests without an `Origin` header were processed, so a script could subscribe any list of emails to the store's marketing list (single opt-in). | `api/newsletter.js`, `server/index.js`, `server/newsletter-core.js` | **Fixed**: requests must come from the site (403 otherwise) and are limited to 5 per 10 minutes per IP. |
 | P1-4 | **Chatbot sent customers to dead links**: `/account/purchases` (no such page, redirects home) and `/collections/pants` (store uses `trousers`). | `server/chat-service.js` | **Fixed**: `/purchases`, `/collections/trousers`. |
 | P1-5 | **Chat rate limit is per server instance in production** unless Upstash Redis is configured. On Vercel each instance counts separately, so the real limit is much higher than 10/min, and every chat costs Gemini credits. Requests without an `Origin` (scripts) are allowed by design. | Vercel settings | **Open**: set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in Vercel. |
-| P1-6 | Customer sign-in only works on `https://cogenesis.in`: the redirect address is hard-coded, so it can't be tested on localhost or Vercel previews. | `src/utils/shopifyAuth.ts` (`CUSTOMER_AUTH_REDIRECT_URI`) | **Open**: build it from `window.location.origin` and register each origin in Shopify. |
+| P1-6 | Customer sign-in only works on `https://cogenesis.in`: the redirect address is hard-coded, so it can't be tested on localhost or Vercel previews. | `src/utils/shopifyAuth.ts` (`CUSTOMER_AUTH_REDIRECT_URI`) | **Fixed in code**: the return address now follows the site the customer is on (https only; plain-http localhost still uses cogenesis.in). **Open**: register each address in Shopify admin (see below). |
 
 ### P2: medium
 
@@ -74,15 +74,15 @@ Navbar (desktop mega menu, mobile drawer, search overlay, bag count), footer (ne
 | P2-2 | Checkout button stayed stuck on "Redirecting…" if the shopper came back from Shopify with Back. | `src/pages/CartPage.tsx` | **Fixed**. |
 | P2-3 | "Privacy Policy" link on the login panel pointed to `#`. | `src/components/LoginPage.tsx` | **Fixed**. |
 | P2-4 | "Continue with Google" actually started Shopify customer sign-in. Label was misleading. | `src/components/LoginPage.tsx` | **Fixed**: button now reads "Continue to sign in". |
-| P2-5 | Returning newsletter subscribers can get "Something went wrong": Shopify's customer search sometimes misses an existing customer, then "Email has already been taken" is treated as a failure (seen in testing). | `server/newsletter-core.js` | Open: on that error, re-query the customer and update consent, or treat as success. |
-| P2-6 | Shipping promises disagree: product page says "Standard 5–7 business days. Express delivery available"; chatbot fallback says "3–5 business days" and is told never to promise express. ₹2,099 free-shipping threshold is hard-coded in 4 places. | `ProductDetailPage.tsx`, `ProductInfo.tsx`, `CartPage.tsx`, `faqData.ts`, `chat-service.js` | Open: pick one source (Shopify shipping policy) and reuse it. |
+| P2-5 | Returning newsletter subscribers can get "Something went wrong": Shopify's customer search sometimes misses an existing customer, then "Email has already been taken" is treated as a failure (seen in testing). | `server/newsletter-core.js` | **Fixed**: exact lookup by email (`customerByIdentifier`), and on "already taken" the existing customer is subscribed instead of failing. |
+| P2-6 | Shipping promises disagree: product page says "Standard 5–7 business days. Express delivery available"; chatbot fallback says "3–5 business days" and is told never to promise express. ₹2,099 free-shipping threshold is hard-coded in 4 places. | `ProductDetailPage.tsx`, `ProductInfo.tsx`, `CartPage.tsx`, `faqData.ts`, `chat-service.js` | **Fixed**: chatbot now says standard 5–7 business days, express for select locations, matching the product page and FAQ. ₹2,099 is still repeated in 4 places. |
 | P2-7 | Product cards are clickable `<div>`s, not links: can't be opened in a new tab, weaker for keyboard users and search engines. | `src/components/ProductCard.tsx` | Open: wrap in `<Link to=/products/...>`. |
 | P2-8 | `/search?q=...` ignores the `q` parameter, so search results can't be linked or shared. | `src/pages/SearchPage.tsx` | Open |
-| P2-9 | Gemini API key is sent in the URL query string, which can end up in logs. | `server/chat-service.js` | Open: send it in the `x-goog-api-key` header. |
+| P2-9 | Gemini API key is sent in the URL query string, which can end up in logs. | `server/chat-service.js` | **Fixed**: sent in the `x-goog-api-key` header. |
 | P2-10 | Off Vercel, the server trusts the `X-Real-IP` header, so anyone can bypass the rate limits by changing it. Fine on Vercel (the platform overwrites it). | `server/chat-security.js` | Open (only matters if you host elsewhere). |
 | P2-11 | Bag quantity has no stock cap; the Storefront token lacks the `unauthenticated_read_product_inventory` scope, so the app can't show "only 2 left". | Shopify app settings | Open |
-| P2-12 | "Buy Now" sends the shopper to checkout with **everything** in their bag, not just that item. | `ProductDetailPage.tsx` | Open: confirm this is intended. |
-| P2-13 | The `GEMINI_MODEL` value in `.env` (`gemini-2.5-flash`) is ignored by the code (2.x models are skipped), and the default differs between `server/index.js` and `chat-service.js`. | `server/` | Open |
+| P2-12 | "Buy Now" sends the shopper to checkout with **everything** in their bag, not just that item. | `ProductDetailPage.tsx` | **Fixed**: Buy Now checks out only that item in its own Shopify cart; the bag is left untouched. |
+| P2-13 | The `GEMINI_MODEL` value in `.env` (`gemini-2.5-flash`) is ignored by the chat code (2.x models are skipped, so `gemini-3.5-flash-lite` is used), but `server/index.js` still reported the `.env` value in its startup log and `/health`. | **Fixed**: one validated model setting used everywhere; invalid or retired values are ignored with a log warning. Main model `gemini-3.5-flash-lite` (fast), backup `gemini-3.1-flash-lite`; replies that come back cut off are retried once. | `server/` | Open |
 
 ### P3: polish
 
@@ -93,6 +93,7 @@ Navbar (desktop mega menu, mobile drawer, search overlay, bag count), footer (ne
 | P3-3 | The closed filter panel is off-screen but still reachable with the keyboard. | Open |
 | P3-4 | About Us page copy is partly drafted (marked `// DRAFT`). | Open |
 | P3-5 | No per-page titles/descriptions (single-page app); search engines see the same title everywhere. | Open |
+| P3-6 | Chatbot answered general questions (geography, code, other brands). | **Fixed**: answers only CoGenesis topics (products, sizing, styling with CoGenesis pieces, orders, shipping, returns, the site) and politely declines everything else, including attempts to override its instructions. |
 
 ### Checked and fine
 No console errors on any page; no sideways overflow at any tested size; missing product/collection/login-code show proper messages; size is required before adding; add/increase/decrease/remove and reload keep the bag correct; bag counter stays in sync; chat rejects other websites (403), empty messages (400), oversized bodies (413), and rate-limits at 10/min with `Retry-After`; newsletter validates email, size and content type, and silently accepts bot honeypot hits.

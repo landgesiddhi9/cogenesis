@@ -6,12 +6,11 @@ import {
   subscribeNewsletter,
   validateNewsletterPayload,
 } from "./newsletter-core.js";
-import { handleChatMessage } from "./chat-service.js";
+import { handleChatMessage, resolveGeminiModel } from "./chat-service.js";
 import { isChatOriginAllowed, getClientIp, checkRateLimit } from "./chat-security.js";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 const chatCors = cors({
   origin(origin, callback) {
@@ -97,7 +96,7 @@ app.get("/api/health", (_req, res) => {
   res.json({
     ok: true,
     aiConfigured: Boolean(process.env.GEMINI_API_KEY),
-    model: MODEL,
+    model: resolveGeminiModel(),
   });
 });
 
@@ -155,6 +154,6 @@ app.use((err, _req, res, next) => {
 
 app.listen(PORT, () => {
   console.log(
-    `CoGenesis assistant server listening on http://localhost:${PORT} (model: ${MODEL})`
+    `CoGenesis assistant server listening on http://localhost:${PORT} (model: ${resolveGeminiModel()})`
   );
 });

@@ -295,6 +295,39 @@ test.describe("Bag", () => {
     ]);
     expect(request.url()).toMatch(/^https:\/\//);
   });
+
+  test("Buy Now checks out only that item and leaves the bag alone", async ({ page }) => {
+    await openFirstProduct(page);
+    await pickFirstSize(page);
+    await page.getByRole("button", { name: "Add to Cart" }).click();
+    await expect(page.getByText("Added to bag")).toBeVisible();
+    const bagCartId = await page.evaluate(() => localStorage.getItem("shopifyCartId"));
+
+    // Watch the cart Shopify creates for Buy Now, and stop before leaving the site.
+    let created: { id: string; lines: { edges: unknown[] } } | undefined;
+    await page.route("**/api/*/graphql.json", async (route) => {
+      if (!(route.request().postData() ?? "").includes("cartCreate")) return route.continue();
+      const response = await route.fetch();
+      const json = await response.json();
+      created = json.data.cartCreate.cart;
+      await route.fulfill({ response, json });
+    });
+    const [request] = await Promise.all([
+      page.waitForRequest((r) => r.isNavigationRequest() && /checkout|\/cart\/c\//.test(r.url())),
+      page.getByRole("button", { name: "Buy Now" }).click(),
+    ]);
+    expect(request.url()).toMatch(/^https:\/\//);
+
+    expect(created).toBeDefined();
+    expect(created!.id).not.toBe(bagCartId);
+    expect(created!.lines.edges).toHaveLength(1);
+    await page.unrouteAll({ behavior: "ignoreErrors" });
+
+    // The shopper's own bag is unchanged.
+    await page.goto("/cart");
+    await expect(page.getByText(/SHOPPING BAG \(1\)/i)).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("shopifyCartId"))).toBe(bagCartId);
+  });
 });
 
 test.describe("Newsletter (no real signups)", () => {
