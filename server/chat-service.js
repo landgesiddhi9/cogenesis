@@ -2,7 +2,11 @@
  * CoGenesis AI Concierge - Server-side Gemini & Shopify Service
  * Handles server-side Gemini API generation with real-time Shopify catalog & policy grounding.
  */
-import { formatSizeGuideForPrompt } from "./size-guide.js";
+import {
+  SIZE_GUIDE_CHARTS,
+  formatSizeGuideForPrompt,
+  recommendSizeFromGuide,
+} from "./size-guide.js";
 
 const SIZE_GUIDE_CONTEXT = formatSizeGuideForPrompt();
 
@@ -239,7 +243,7 @@ Shopping Assistant Responsibilities:
 - Provide REAL product prices, currency, and availability from the Catalog below.
 - Specific Variant Availability: Always inspect the specific variant status. If a customer inquires about a specific size or color that is OUT OF STOCK, clearly state that this specific variant is unavailable even if the main product is in stock.
 - NEVER invent or guess prices, stock availability, or products not in our store.
-- Always link to product pages using markdown: [Product Title](/products/product-handle).
+- Always link to product pages using markdown: [Product Title](/products/product-handle), using only titles and handles from the Live Product Catalog. When talking about a style in general (e.g. "Cuban Collar Shirt"), link the collection instead, e.g. [Shirts](/collections/shirts) or [Trousers](/collections/trousers).
 
 Customer Support Responsibilities:
 - Explain shipping and delivery using the Store Policies below.
@@ -258,7 +262,11 @@ Strict Brand & Policy Guardrails:
     1) Which piece they are looking at (Classic Collar Full Sleeve Shirt, Classic Collar Double Pocket Shirt, Cuban Collar Shirt, or Pleated Trouser).
     2) For shirts: their shoulder width, chest (and waist if known), plus height and preferred fit (Tailored, Regular, or Relaxed).
     3) For trousers: their waist and hip measurements, plus height / preferred inseam and preferred fit.
-  * Once the customer shares their measurements (or asks about a specific size chart), recommend the best matching size (S-38/M-40/L-42/XL-44 for shirts, or S-30/M-33/L-36/XL-38 for trousers) using the exact measurements from the Official Size Guide below. Cite the matching chart numbers so the customer knows why it fits, and never invent measurements outside the chart.
+  * Once you know the piece and at least one main measurement, ALWAYS call the recommend_size tool and give the customer exactly the size it returns (and its alternate size, if any, as a second option). Never work out or change the size yourself, and never describe a size as covering a range of measurements.
+  * Explain the recommendation with the comparisons and chart numbers the tool returns. Measurements are body measurements (chest and waist measured all the way around).
+  * If the customer gave no fit preference, assume Regular and mention they can ask for Tailored or Relaxed.
+  * For questions about a chart value (e.g. "chest for size L"), quote the Official Size Guide below exactly.
+  * The full size guide is on every product page under "Size Guide"; don't link to it.
 
 Official CoGenesis Size Guide (Body Measurements):
 ${SIZE_GUIDE_CONTEXT}
@@ -337,54 +345,95 @@ export async function handleChatMessage({ message, history = [] }) {
   }
 
   // 3. Call Google Gemini API
-  const requestBody = {
-    systemInstruction: {
-      parts: [{ text: systemPrompt }],
-    },
-    contents: sanitizedContents,
-    generationConfig: {
-      // Lower temperature keeps answers close to the catalog and policies.
-      temperature: 0.4,
-      maxOutputTokens: 600,
-    },
+  const generationConfig = {
+    // Lower temperature keeps answers close to the catalog and policies.
+    temperature: 0.4,
+    maxOutputTokens: 600,
   };
-
   // The key goes in a header, not the URL, so it never shows up in request logs.
   const geminiHeaders = { "Content-Type": "application/json", "x-goog-api-key": apiKey };
-  const startedAt = Date.now();
-  const callModel = (modelName, timeoutMs) =>
-    fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`, {
-      method: "POST",
-      headers: geminiHeaders,
-      body: JSON.stringify(requestBody),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+  const deadline = Date.now() + GEMINI_TOTAL_BUDGET_MS;
 
-  let res = null;
-  let primaryTimedOut = false;
+  const callModel = async (modelName, contents, timeoutMs) => {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`,
+      {
+        method: "POST",
+        headers: geminiHeaders,
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents,
+          tools: [SIZE_TOOL],
+          generationConfig,
+        }),
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+    );
+    if (!res.ok) {
+      const errorBody = await res.text().catch(() => "");
+      console.error("[chat-service] Gemini API failure:", modelName, res.status, errorBody.slice(0, 300));
+      throw new Error(`AI_GATEWAY_ERROR: Status ${res.status}`);
+    }
+    const data = await res.json().catch(() => null);
+    return data?.candidates?.[0]?.content ?? null;
+  };
+
+  // One complete answer from a model. Size questions are answered with the
+  // site's own size calculator (the same one the Size Recommender uses), so
+  // the chat and the product page always give the same size.
+  const answerWith = async (modelName, firstTimeoutMs) => {
+    const contents = [...sanitizedContents];
+    let content = await callModel(modelName, contents, firstTimeoutMs);
+
+    for (let round = 0; round < 2; round++) {
+      const calls = (content?.parts ?? []).filter((part) => part.functionCall);
+      if (calls.length === 0) break;
+
+      // Send the model's turn back unchanged (it may carry required signatures).
+      contents.push(content);
+      contents.push({
+        role: "user",
+        parts: calls.map((part) => ({
+          functionResponse: {
+            name: part.functionCall.name,
+            response: runChatTool(part.functionCall.name, part.functionCall.args),
+          },
+        })),
+      });
+
+      const remainingMs = deadline - Date.now();
+      if (remainingMs < 1500) {
+        throw new Error("TIMEOUT_ERROR: Our concierge took too long to formulate a response. Please try again.");
+      }
+      content = await callModel(modelName, contents, remainingMs);
+    }
+
+    return textOfContent(content);
+  };
+
+  const isTimeout = (err) =>
+    err?.name === "TimeoutError" || err?.name === "AbortError" || /^TIMEOUT_ERROR/.test(err?.message ?? "");
+
+  let reply = "";
+  let primaryError = null;
 
   try {
-    res = await callModel(model, GEMINI_PRIMARY_TIMEOUT_MS);
+    reply = await answerWith(model, GEMINI_PRIMARY_TIMEOUT_MS);
   } catch (err) {
-    if (err.name === "TimeoutError" || err.name === "AbortError") {
-      primaryTimedOut = true;
-      console.warn(`[chat-service] Primary model ${model} timed out after ${GEMINI_PRIMARY_TIMEOUT_MS}ms. Attempting fallback...`);
-    } else {
-      console.warn(`[chat-service] Primary model ${model} request error: ${err.message}. Attempting fallback...`);
-    }
+    primaryError = err;
+    console.warn(
+      `[chat-service] Primary model ${model} ${isTimeout(err) ? "timed out" : `failed: ${err.message}`}. Attempting fallback...`,
+    );
   }
-
-  let reply = res?.ok ? await readGeminiReply(res) : "";
 
   // The flash-lite model occasionally stops after a word or two. If that
   // happens and there is time left, ask once more and keep the longer reply.
-  if (res?.ok && looksCutOff(reply)) {
-    const remainingMs = GEMINI_TOTAL_BUDGET_MS - (Date.now() - startedAt);
+  if (!primaryError && looksCutOff(reply)) {
+    const remainingMs = deadline - Date.now();
     if (remainingMs > 2500) {
       console.warn("[chat-service] Reply looked cut off; asking again.");
       try {
-        const retry = await callModel(model, Math.min(GEMINI_FALLBACK_TIMEOUT_MS, remainingMs));
-        const retryReply = retry.ok ? await readGeminiReply(retry) : "";
+        const retryReply = await answerWith(model, Math.min(GEMINI_FALLBACK_TIMEOUT_MS, remainingMs));
         if (retryReply.length > reply.length) reply = retryReply;
       } catch {
         // Keep the first reply.
@@ -393,26 +442,24 @@ export async function handleChatMessage({ message, history = [] }) {
   }
 
   // Fall back to the backup model if the configured model failed or timed out
-  if ((!res || !res.ok) && model !== FALLBACK_MODEL) {
+  if (primaryError) {
+    const remainingMs = Math.min(GEMINI_FALLBACK_TIMEOUT_MS, deadline - Date.now());
+    if (model === FALLBACK_MODEL || remainingMs < 1500) {
+      throw isTimeout(primaryError)
+        ? new Error("TIMEOUT_ERROR: Concierge service timed out.")
+        : primaryError;
+    }
     console.warn(`[chat-service] Switching to fallback model ${FALLBACK_MODEL}...`);
     try {
-      res = await callModel(FALLBACK_MODEL, GEMINI_FALLBACK_TIMEOUT_MS);
+      reply = await answerWith(FALLBACK_MODEL, remainingMs);
     } catch (fallbackErr) {
-      if (fallbackErr.name === "TimeoutError" || fallbackErr.name === "AbortError") {
+      if (isTimeout(fallbackErr)) {
         throw new Error("TIMEOUT_ERROR: Our concierge took too long to formulate a response. Please try again.");
       }
-      throw new Error(`AI_GATEWAY_ERROR: ${fallbackErr.message}`);
+      throw /^AI_GATEWAY_ERROR/.test(fallbackErr.message)
+        ? fallbackErr
+        : new Error(`AI_GATEWAY_ERROR: ${fallbackErr.message}`);
     }
-    if (res.ok) reply = await readGeminiReply(res);
-  }
-
-  if (!res || !res.ok) {
-    if (primaryTimedOut) {
-      throw new Error("TIMEOUT_ERROR: Concierge service timed out.");
-    }
-    const errorBody = await res?.text().catch(() => "");
-    console.error("[chat-service] Gemini API failure:", res?.status, errorBody?.slice(0, 300));
-    throw new Error(`AI_GATEWAY_ERROR: Status ${res?.status || "network_failure"}`);
   }
 
   if (!reply) {
@@ -421,22 +468,119 @@ export async function handleChatMessage({ message, history = [] }) {
     };
   }
 
-  return { reply };
+  return { reply: fixProductLinks(reply, storeContext) };
 }
 
-/** All text parts of the first candidate, skipping any "thinking" parts. */
-async function readGeminiReply(res) {
-  try {
-    const data = await res.json();
-    const parts = data.candidates?.[0]?.content?.parts ?? [];
-    return parts
-      .filter((part) => !part.thought && typeof part.text === "string")
-      .map((part) => part.text)
-      .join("")
-      .trim();
-  } catch {
-    return "";
+/**
+ * The model sometimes invents product links. Keep only links to products that
+ * are really in the catalog; point any other product link at the matching
+ * collection instead, so customers never land on a "not found" page.
+ */
+function fixProductLinks(reply, storeContext) {
+  const products = storeContext?.products;
+  if (!Array.isArray(products) || products.length === 0) return reply; // catalog unavailable: can't check
+  const realHandles = new Set(products.map((p) => p.handle));
+  return reply.replace(/\[([^\]]+)\]\(\/products\/([^)\s?#]+)[^)]*\)/g, (link, text, handle) => {
+    if (realHandles.has(handle)) return link;
+    const collection = /trouser|pant/i.test(`${text} ${handle}`) ? "trousers" : "shirts";
+    return `[${text}](/collections/${collection})`;
+  });
+}
+
+/** Tool the model calls for every size recommendation. */
+const SIZE_TOOL = {
+  functionDeclarations: [
+    {
+      name: "recommend_size",
+      description:
+        "Calculates the CoGenesis size for a customer from the Official Size Guide, exactly like the Size Recommender on the product page. Call it for every size recommendation once you know the piece and at least one main measurement (chest or shoulder for shirts; waist or hip for trousers). Use the size it returns; never work out a size yourself.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          chartKey: {
+            type: "STRING",
+            enum: Object.keys(SIZE_GUIDE_CHARTS),
+            description:
+              "classic-full-sleeve = Classic Collar Full Sleeve Shirt; double-pocket = Classic Collar Double Pocket Shirt; cuban-collar = Cuban Collar Shirt; pleated-trouser = Pleated Trouser / any trousers.",
+          },
+          unit: {
+            type: "STRING",
+            enum: ["in", "cm"],
+            description: "Unit of the body measurements below. Convert them all to this one unit first.",
+          },
+          fitPreference: {
+            type: "STRING",
+            enum: ["tailored", "regular", "relaxed"],
+            description: "Customer's preferred fit; use regular if not stated.",
+          },
+          heightCm: { type: "NUMBER", description: "Height in centimetres (convert feet and inches)." },
+          shoulder: { type: "NUMBER", description: "Shoulder width (shirts)." },
+          chest: { type: "NUMBER", description: "Chest, measured around the fullest part (shirts)." },
+          waist: { type: "NUMBER", description: "Waist." },
+          hip: { type: "NUMBER", description: "Hip / seat (trousers)." },
+          sleeveLength: { type: "NUMBER", description: "Sleeve length (shirts)." },
+          inseamLength: { type: "NUMBER", description: "Inseam (trousers)." },
+        },
+        required: ["chartKey", "unit"],
+      },
+    },
+  ],
+};
+
+function runChatTool(name, args = {}) {
+  if (name !== "recommend_size") return { error: `Unknown tool ${name}` };
+
+  const chart = SIZE_GUIDE_CHARTS[args.chartKey];
+  if (!chart) {
+    return { error: "Unknown piece. Ask which piece the customer is looking at." };
   }
+  const num = (value) => {
+    const n = Number(value);
+    return Number.isFinite(n) && n > 0 ? n : undefined;
+  };
+  const isShirt = chart.garmentCategory === "shirt";
+  const hasMain = isShirt ? num(args.chest) || num(args.shoulder) : num(args.waist) || num(args.hip);
+  if (!hasMain) {
+    return {
+      error: isShirt
+        ? "Need the customer's chest or shoulder measurement first."
+        : "Need the customer's waist or hip measurement first.",
+    };
+  }
+
+  const result = recommendSizeFromGuide({
+    chartKey: chart.key,
+    unit: args.unit === "cm" ? "cm" : "in",
+    fitPreference: ["tailored", "regular", "relaxed"].includes(args.fitPreference)
+      ? args.fitPreference
+      : "regular",
+    heightCm: num(args.heightCm),
+    shoulder: num(args.shoulder),
+    chest: num(args.chest),
+    waist: num(args.waist),
+    hip: num(args.hip),
+    sleeveLength: num(args.sleeveLength),
+    inseamLength: num(args.inseamLength),
+  });
+
+  return {
+    piece: result.chartName,
+    recommendedSize: result.label,
+    alternateSize: result.alternateLabel,
+    unit: result.unit,
+    recommendedSizeChartRow: result.specs,
+    comparisons: result.comparisons,
+    notes: result.notes,
+  };
+}
+
+/** All text parts of a reply, skipping any "thinking" parts. */
+function textOfContent(content) {
+  return (content?.parts ?? [])
+    .filter((part) => !part.thought && typeof part.text === "string")
+    .map((part) => part.text)
+    .join("")
+    .trim();
 }
 
 /** A very short reply that doesn't end like a sentence, e.g. "For". */

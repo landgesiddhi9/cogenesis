@@ -1352,8 +1352,8 @@ const SizeGuideDrawer = ({
                         lineHeight: 1.8,
                       }}
                     >
-                      Measure straight across the garment from underarm to
-                      underarm.
+                      Measure around the fullest part of your chest, under the
+                      arms, keeping the tape level.
                     </p>
                   </div>
 

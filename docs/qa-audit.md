@@ -93,6 +93,7 @@ Navbar (desktop mega menu, mobile drawer, search overlay, bag count), footer (ne
 | P3-3 | The closed filter panel is off-screen but still reachable with the keyboard. | Open |
 | P3-4 | About Us page copy is partly drafted (marked `// DRAFT`). | Open |
 | P3-5 | No per-page titles/descriptions (single-page app); search engines see the same title everywhere. | Open |
+| P3-7 | Size guide told customers to measure the chest "straight across the garment" (half the chest), while the chart and the Size Recommender use full body chest. Chatbot size answers differed from the Size Recommender for in-between measurements (2 of 8 tested), and it sometimes linked products that don't exist. | **Fixed**: wording now says measure around the chest; the chatbot uses the same size calculator as the Size Recommender (8 of 8 matched); product links not in the catalog are pointed to the collection. |
 | P3-6 | Chatbot answered general questions (geography, code, other brands). | **Fixed**: answers only CoGenesis topics (products, sizing, styling with CoGenesis pieces, orders, shipping, returns, the site) and politely declines everything else, including attempts to override its instructions. |
 
 ### Checked and fine
