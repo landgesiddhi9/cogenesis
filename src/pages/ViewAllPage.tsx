@@ -8,7 +8,14 @@ import LayoutSwitcher from "../components/LayoutSwitcher";
 import LayoutSwitcherDesktop from "../components/LayoutSwitcherDesktop";
 import ProductCard from "../components/ProductCard";
 import type { ShopifyProduct, ShopifyCollection } from "../types";
-import type { ShopifyApiProductFilter, ShopifyProductSortKeys } from "../graphql/queries/getProductsByCollection";
+import type { ShopifyProductSortKeys } from "../graphql/queries/getProductsByCollection";
+import {
+  EMPTY_FILTERS,
+  applyProductFilters,
+  countActiveFilters,
+  getFilterOptions,
+  type ProductFilterState,
+} from "../utils/productFilters";
 
 const SPECIAL_TABS: Omit<CollectionTab, "key">[] = [
   { label: "ALL" },
@@ -63,9 +70,8 @@ function buildCollectionTabs(collections: ShopifyCollection[]): CollectionTab[] 
 function getSortedFilteredProducts(
   baseProducts: ShopifyProduct[],
   sortBy: string,
-  otherFilters: ShopifyApiProductFilter[] | null,
 ): ShopifyProduct[] {
-  let sorted = [...baseProducts];
+  const sorted = [...baseProducts];
 
   const sortConfig = SORT_CONFIG[sortBy];
   if (sortConfig) {
@@ -84,26 +90,6 @@ function getSortedFilteredProducts(
     });
   }
 
-  if (otherFilters && otherFilters.length > 0) {
-    sorted = sorted.filter((p) => {
-      const price = parseFloat(p.priceRange.minVariantPrice.amount);
-      return otherFilters.every((f) => {
-        if (f.price) {
-          if (f.price.min && price < f.price.min) return false;
-          if (f.price.max && price > f.price.max) return false;
-        }
-        if (f.tag && !p.tags.includes(f.tag)) return false;
-        if (f.variantOption) {
-          const match = p.variants.some(
-            (v) => v.title === f.variantOption?.value,
-          );
-          if (!match) return false;
-        }
-        return true;
-      });
-    });
-  }
-
   return sorted;
 }
 
@@ -114,7 +100,7 @@ const CollectionsPage = () => {
   const [desktopColumns, setDesktopColumns] = useState(4);
   const [sortBy, setSortBy] = useState("featured");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [otherFilters, setOtherFilters] = useState<ShopifyApiProductFilter[] | null>(null);
+  const [otherFilters, setOtherFilters] = useState<ProductFilterState>(EMPTY_FILTERS);
   const [baseProducts, setBaseProducts] = useState<ShopifyProduct[]>([]);
 
   const [collections, setCollections] = useState<ShopifyCollection[]>([]);
@@ -171,9 +157,11 @@ const CollectionsPage = () => {
   }, [activeTab, fetchProductsForTab]);
 
   const products = useMemo(
-    () => getSortedFilteredProducts(baseProducts, sortBy, otherFilters),
+    () => applyProductFilters(getSortedFilteredProducts(baseProducts, sortBy), otherFilters),
     [baseProducts, sortBy, otherFilters],
   );
+  const filterOptions = useMemo(() => getFilterOptions(baseProducts), [baseProducts]);
+  const activeFilterCount = countActiveFilters(otherFilters);
 
   const mobileGridCols = mobileColumns === 1 ? "grid-cols-1" : "grid-cols-2";
   const desktopGridColsMap: Record<number, string> = {
@@ -184,35 +172,6 @@ const CollectionsPage = () => {
   const gridCols = `${mobileGridCols} ${desktopGridColsMap[desktopColumns]}`;
   const gapClass = desktopColumns === 12 ? "gap-6 md:gap-2" : "gap-6 md:gap-8";
 
-  const handleApplyFilters = (uiFilters: {
-    size: string[];
-    material: string[];
-    color: string[];
-    price: [number, number];
-    fit: string[];
-  }) => {
-    const shopifyFilters: ShopifyApiProductFilter[] = [];
-
-    uiFilters.size.forEach((size) => {
-      shopifyFilters.push({ variantOption: { name: "Size", value: size } });
-    });
-
-    const MATERIAL_TAG_MAP: Record<string, string> = {
-      Linen: "linen",
-      Cotton: "cotton",
-      "Cotton Linen Blend": "linen-blend",
-    };
-
-    uiFilters.material.forEach((mat) => {
-      const tag = MATERIAL_TAG_MAP[mat];
-      if (tag) shopifyFilters.push({ tag });
-    });
-
-    const [priceMin, priceMax] = uiFilters.price;
-    shopifyFilters.push({ price: { min: priceMin, max: priceMax } });
-
-    setOtherFilters(shopifyFilters.length > 0 ? shopifyFilters : null);
-  };
 
   return (
     <main className="bg-ivory min-h-[100svh]">
@@ -233,7 +192,7 @@ const CollectionsPage = () => {
               onClick={() => setIsFilterOpen(true)}
               className="text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide font-sans"
             >
-              Filter
+              Filter{activeFilterCount > 0 && ` (${activeFilterCount})`}
             </button>
 
             <div className="flex items-center gap-2">
@@ -259,8 +218,20 @@ const CollectionsPage = () => {
             <p className="text-center text-lg text-charcoal font-sans mb-4">{error}</p>
           </div>
         ) : products.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-center text-lg text-charcoal font-sans">No products found.</p>
+          <div className="text-center py-20 font-sans">
+            {activeFilterCount > 0 ? (
+              <>
+                <p className="text-lg text-charcoal mb-4">No products match these filters.</p>
+                <button
+                  onClick={() => setOtherFilters(EMPTY_FILTERS)}
+                  className="text-sm text-warm-brown underline underline-offset-4 hover:text-charcoal transition-colors"
+                >
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <p className="text-lg text-charcoal">No products found.</p>
+            )}
           </div>
         ) : (
           <div className={`grid ${gridCols} ${gapClass}`}>
@@ -272,9 +243,12 @@ const CollectionsPage = () => {
       </div>
 
       <FilterPanel
+        key={activeTab}
         isOpen={isFilterOpen}
         onClose={() => setIsFilterOpen(false)}
-        onApply={handleApplyFilters}
+        options={filterOptions}
+        applied={otherFilters}
+        onApply={setOtherFilters}
       />
     </main>
   );

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useInView } from "../hooks/useInView";
 import { useWishlist } from "../hooks/useWishlist";
@@ -11,7 +11,14 @@ import ProductImageCarousel from "../components/ProductImageCarousel";
 import { getBestCompareAtPrice } from "../utils/price";
 import { toTitleCase } from "../utils/text";
 import type { ShopifyProduct, ShopifyCollection } from "../types";
-import type { ShopifyApiProductFilter, ShopifyProductSortKeys } from "../graphql/queries/getProductsByCollection";
+import type { ShopifyProductSortKeys } from "../graphql/queries/getProductsByCollection";
+import {
+  EMPTY_FILTERS,
+  applyProductFilters,
+  countActiveFilters,
+  getFilterOptions,
+  type ProductFilterState,
+} from "../utils/productFilters";
 
 const SORT_CONFIG: Record<string, { sortKey: ShopifyProductSortKeys; reverse: boolean } | null> = {
   featured: null,
@@ -21,12 +28,6 @@ const SORT_CONFIG: Record<string, { sortKey: ShopifyProductSortKeys; reverse: bo
   "price-high": { sortKey: "PRICE", reverse: true },
   "a-z": { sortKey: "TITLE", reverse: false },
   "z-a": { sortKey: "TITLE", reverse: true },
-};
-
-const MATERIAL_TAG_MAP: Record<string, string> = {
-  Linen: "linen",
-  Cotton: "cotton",
-  "Cotton Linen Blend": "linen-blend",
 };
 
 interface CollectionPageProps {
@@ -203,7 +204,7 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState("featured");
-  const [activeFilters, setActiveFilters] = useState<ShopifyApiProductFilter[] | null>(null);
+  const [activeFilters, setActiveFilters] = useState<ProductFilterState>(EMPTY_FILTERS);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [productsLoading, setProductsLoading] = useState(false);
 
@@ -218,7 +219,7 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
     setCollection(null);
     setRawProductsByHandle({});
     setSortBy("featured");
-    setActiveFilters(null);
+    setActiveFilters(EMPTY_FILTERS);
   }
 
   // Initial load: collection metadata + products
@@ -254,7 +255,7 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
     };
   }, [collectionHandle]);
 
-  // Re-fetch products when sort or filters change
+  // Re-fetch products when the sort changes (filters are applied on the page)
   useEffect(() => {
     if (loading) return;
 
@@ -271,7 +272,6 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
       handle: collectionHandle,
       sortKey: sortConfig?.sortKey ?? null,
       reverse: sortConfig?.reverse ?? null,
-      filters: activeFilters ?? undefined,
     })
       .then(({ products, raw }) => {
         if (fetchId !== lastFetchRef.current) return;
@@ -293,7 +293,7 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
           setProductsLoading(false);
         }
       });
-  }, [sortBy, activeFilters, collectionHandle, loading]);
+  }, [sortBy, collectionHandle, loading]);
 
   // Sort options
   const sortOptions = [
@@ -306,35 +306,13 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
     { id: "z-a", label: "Alphabetically Z–A" },
   ];
 
-  // Convert UI filters to Shopify API filters
-  const handleApplyFilters = (uiFilters: {
-    size: string[];
-    material: string[];
-    color: string[];
-    price: [number, number];
-    fit: string[];
-    category: string[];
-  }) => {
-    const shopifyFilters: ShopifyApiProductFilter[] = [];
-
-    uiFilters.category.forEach((cat) => {
-      shopifyFilters.push({ productType: cat });
-    });
-
-    uiFilters.size.forEach((size) => {
-      shopifyFilters.push({ variantOption: { name: "Size", value: size } });
-    });
-
-    uiFilters.material.forEach((mat) => {
-      const tag = MATERIAL_TAG_MAP[mat];
-      if (tag) shopifyFilters.push({ tag });
-    });
-
-    const [priceMin, priceMax] = uiFilters.price;
-    shopifyFilters.push({ price: { min: priceMin, max: priceMax } });
-
-    setActiveFilters(shopifyFilters.length > 0 ? shopifyFilters : null);
-  };
+  const allProducts = useMemo(() => collection?.products ?? [], [collection]);
+  const filterOptions = useMemo(() => getFilterOptions(allProducts), [allProducts]);
+  const visibleProducts = useMemo(
+    () => applyProductFilters(allProducts, activeFilters),
+    [allProducts, activeFilters],
+  );
+  const activeFilterCount = countActiveFilters(activeFilters);
 
   if (loading) {
     return (
@@ -388,7 +366,7 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
         {/* Filter bar */}
         <div className="border-t border-stone/10 py-4 mb-2 md:mb-12 flex items-center justify-between">
           <div className="text-sm text-charcoal/70 tracking-wide font-sans">
-            Products ({collection.products.length})
+            Products ({visibleProducts.length})
             {productsLoading && (
               <span className="ml-2 text-warm-brown/60">Loading...</span>
             )}
@@ -399,7 +377,7 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
               onClick={() => setIsFilterOpen(true)}
               className="text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide font-sans"
             >
-              Filters
+              Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
             </button>
 
             <div className="flex items-center gap-2">
@@ -416,23 +394,38 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
         </div>
 
         {/* Product grid */}
-        <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-8">
-          {collection.products.map((product, index) => (
-            <CollectionProductCard
-              key={product.id}
-              product={product}
-              index={index}
-              rawProduct={rawProductsByHandle[product.handle] ?? null}
-            />
-          ))}
-        </div>
+        {visibleProducts.length === 0 ? (
+          <div className="text-center py-20 font-sans">
+            <p className="text-lg text-charcoal mb-4">No products match these filters.</p>
+            <button
+              onClick={() => setActiveFilters(EMPTY_FILTERS)}
+              className="text-sm text-warm-brown underline underline-offset-4 hover:text-charcoal transition-colors"
+            >
+              Clear filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-8">
+            {visibleProducts.map((product, index) => (
+              <CollectionProductCard
+                key={product.id}
+                product={product}
+                index={index}
+                rawProduct={rawProductsByHandle[product.handle] ?? null}
+              />
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Filter Panel */}
       <FilterPanel
+        key={collectionHandle}
         isOpen={isFilterOpen}
         onClose={() => setIsFilterOpen(false)}
-        onApply={handleApplyFilters}
+        options={filterOptions}
+        applied={activeFilters}
+        onApply={setActiveFilters}
       />
     </main>
   );

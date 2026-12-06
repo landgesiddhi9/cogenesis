@@ -6,7 +6,14 @@ import LayoutSwitcher from "../components/LayoutSwitcher";
 import LayoutSwitcherDesktop from "../components/LayoutSwitcherDesktop";
 import ProductCard from "../components/ProductCard";
 import type { ShopifyProduct } from "../types";
-import type { ShopifyApiProductFilter, ShopifyProductSortKeys } from "../graphql/queries/getProductsByCollection";
+import type { ShopifyProductSortKeys } from "../graphql/queries/getProductsByCollection";
+import {
+  EMPTY_FILTERS,
+  applyProductFilters,
+  countActiveFilters,
+  getFilterOptions,
+  type ProductFilterState,
+} from "../utils/productFilters";
 
 const SORT_CONFIG: Record<string, { sortKey: ShopifyProductSortKeys; reverse: boolean } | null> = {
   featured: null,
@@ -31,9 +38,8 @@ const sortOptions = [
 function getSortedFilteredProducts(
   allProducts: ShopifyProduct[],
   sortBy: string,
-  activeFilters: ShopifyApiProductFilter[] | null,
 ): ShopifyProduct[] {
-  let sorted = [...allProducts];
+  const sorted = [...allProducts];
 
   const sortConfig = SORT_CONFIG[sortBy];
   if (sortConfig) {
@@ -52,36 +58,6 @@ function getSortedFilteredProducts(
     });
   }
 
-  if (activeFilters && activeFilters.length > 0) {
-    const productTypeFilters = activeFilters.filter((f) => f.productType);
-    const otherFilters = activeFilters.filter((f) => !f.productType);
-
-    sorted = sorted.filter((p) => {
-      if (productTypeFilters.length > 0) {
-        const matchesProductType = productTypeFilters.some(
-          (f) => f.productType === p.productType,
-        );
-        if (!matchesProductType) return false;
-      }
-
-      const price = parseFloat(p.priceRange.minVariantPrice.amount);
-      return otherFilters.every((f) => {
-        if (f.price) {
-          if (f.price.min && price < f.price.min) return false;
-          if (f.price.max && price > f.price.max) return false;
-        }
-        if (f.tag && !p.tags.includes(f.tag)) return false;
-        if (f.variantOption) {
-          const match = p.variants.some(
-            (v) => v.title === f.variantOption?.value,
-          );
-          if (!match) return false;
-        }
-        return true;
-      });
-    });
-  }
-
   return sorted;
 }
 
@@ -92,7 +68,7 @@ const BestSellersPage = () => {
   const [desktopColumns, setDesktopColumns] = useState(4);
   const [sortBy, setSortBy] = useState("best-selling");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [activeFilters, setActiveFilters] = useState<ShopifyApiProductFilter[] | null>(null);
+  const [activeFilters, setActiveFilters] = useState<ProductFilterState>(EMPTY_FILTERS);
   const [allProducts, setAllProducts] = useState<ShopifyProduct[]>([]);
 
   useEffect(() => {
@@ -117,9 +93,11 @@ const BestSellersPage = () => {
   }, []);
 
   const products = useMemo(
-    () => getSortedFilteredProducts(allProducts, sortBy, activeFilters),
+    () => applyProductFilters(getSortedFilteredProducts(allProducts, sortBy), activeFilters),
     [allProducts, sortBy, activeFilters],
   );
+  const filterOptions = useMemo(() => getFilterOptions(allProducts), [allProducts]);
+  const activeFilterCount = countActiveFilters(activeFilters);
 
   const mobileGridCols = mobileColumns === 1 ? "grid-cols-1" : "grid-cols-2";
   const desktopGridColsMap: Record<number, string> = {
@@ -130,40 +108,6 @@ const BestSellersPage = () => {
   const gridCols = `${mobileGridCols} ${desktopGridColsMap[desktopColumns]}`;
   const gapClass = desktopColumns === 12 ? "gap-6 md:gap-2" : "gap-6 md:gap-8";
 
-  const handleApplyFilters = (uiFilters: {
-    size: string[];
-    material: string[];
-    color: string[];
-    price: [number, number];
-    fit: string[];
-    category: string[];
-  }) => {
-    const shopifyFilters: ShopifyApiProductFilter[] = [];
-
-    uiFilters.category.forEach((cat) => {
-      shopifyFilters.push({ productType: cat });
-    });
-
-    uiFilters.size.forEach((size) => {
-      shopifyFilters.push({ variantOption: { name: "Size", value: size } });
-    });
-
-    const MATERIAL_TAG_MAP: Record<string, string> = {
-      Linen: "linen",
-      Cotton: "cotton",
-      "Cotton Linen Blend": "linen-blend",
-    };
-
-    uiFilters.material.forEach((mat) => {
-      const tag = MATERIAL_TAG_MAP[mat];
-      if (tag) shopifyFilters.push({ tag });
-    });
-
-    const [priceMin, priceMax] = uiFilters.price;
-    shopifyFilters.push({ price: { min: priceMin, max: priceMax } });
-
-    setActiveFilters(shopifyFilters.length > 0 ? shopifyFilters : null);
-  };
 
   return (
     <main className="bg-ivory min-h-[100svh]">
@@ -190,7 +134,7 @@ const BestSellersPage = () => {
               onClick={() => setIsFilterOpen(true)}
               className="text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide font-sans"
             >
-              Filter
+              Filter{activeFilterCount > 0 && ` (${activeFilterCount})`}
             </button>
 
             <div className="flex items-center gap-2">
@@ -216,8 +160,20 @@ const BestSellersPage = () => {
             <p className="text-center text-lg text-charcoal font-sans mb-4">{error}</p>
           </div>
         ) : products.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-center text-lg text-charcoal font-sans">No products found.</p>
+          <div className="text-center py-20 font-sans">
+            {activeFilterCount > 0 ? (
+              <>
+                <p className="text-lg text-charcoal mb-4">No products match these filters.</p>
+                <button
+                  onClick={() => setActiveFilters(EMPTY_FILTERS)}
+                  className="text-sm text-warm-brown underline underline-offset-4 hover:text-charcoal transition-colors"
+                >
+                  Clear filters
+                </button>
+              </>
+            ) : (
+              <p className="text-lg text-charcoal">No products found.</p>
+            )}
           </div>
         ) : (
           <div className={`grid ${gridCols} ${gapClass}`}>
@@ -235,7 +191,9 @@ const BestSellersPage = () => {
       <FilterPanel
         isOpen={isFilterOpen}
         onClose={() => setIsFilterOpen(false)}
-        onApply={handleApplyFilters}
+        options={filterOptions}
+        applied={activeFilters}
+        onApply={setActiveFilters}
       />
     </main>
   );

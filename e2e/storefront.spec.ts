@@ -110,6 +110,81 @@ test.describe("Pages", () => {
   });
 });
 
+test.describe("Filters", () => {
+  const productCount = async (page: Page) => {
+    const text = await page.getByText(/^Products \(\d+\)/).textContent();
+    return Number(text?.match(/\((\d+)\)/)?.[1]);
+  };
+
+  const openPanel = async (page: Page) => {
+    await page.getByRole("button", { name: /^Filters?( \(\d+\))?$/ }).first().click();
+    return page.getByRole("dialog", { name: "Filters" });
+  };
+
+  test("collection filters narrow the list, combine, and Clear All restores it", async ({ page }) => {
+    await page.goto("/collections/shirts");
+    await expect(page.getByText(/^Products \(\d+\)/)).toBeVisible();
+    const total = await productCount(page);
+    expect(total).toBeGreaterThan(1);
+
+    // One material
+    let panel = await openPanel(page);
+    await panel.getByRole("button", { name: /^Material/ }).click();
+    await panel.getByRole("checkbox", { name: "Linen", exact: true }).check();
+    await panel.getByRole("button", { name: "Apply Filters" }).click();
+    await expect(page.getByRole("button", { name: "Filters (1)" })).toBeVisible();
+    const linen = await productCount(page);
+    expect(linen).toBeGreaterThan(0);
+    expect(linen).toBeLessThan(total);
+
+    // Add a colour on top: never more than before, and the panel remembers the
+    // material (sections stay expanded between openings).
+    panel = await openPanel(page);
+    await expect(panel.getByRole("checkbox", { name: "Linen", exact: true })).toBeChecked();
+    await panel.getByRole("button", { name: /^Color/ }).click();
+    await panel.getByRole("button", { name: "Black", exact: true }).click();
+    await panel.getByRole("button", { name: "Apply Filters" }).click();
+    await expect(page.getByRole("button", { name: "Filters (2)" })).toBeVisible();
+    expect(await productCount(page)).toBeLessThanOrEqual(linen);
+
+    panel = await openPanel(page);
+    await panel.getByRole("button", { name: "Clear All" }).click();
+    await expect(page.getByRole("button", { name: "Filters", exact: true })).toBeVisible();
+    expect(await productCount(page)).toBe(total);
+  });
+
+  test("price filter narrows the list", async ({ page }) => {
+    await page.goto("/collections/shirts");
+    await expect(page.getByText(/^Products \(\d+\)/)).toBeVisible();
+    const total = await productCount(page);
+
+    const panel = await openPanel(page);
+    await panel.getByRole("button", { name: /^Price Range/ }).click();
+    const max = panel.getByRole("slider", { name: "Maximum price" });
+    const lowest = await max.getAttribute("min");
+    await max.fill(String(Number(lowest) + 100));
+    await panel.getByRole("button", { name: "Apply Filters" }).click();
+    await expect(page.getByRole("button", { name: "Filters (1)" })).toBeVisible();
+    expect(await productCount(page)).toBeLessThan(total);
+  });
+
+  test("View All filters by material", async ({ page }) => {
+    await page.goto("/men/view-all");
+    const cards = page.locator(".product-gallery-frame");
+    await expect(cards.first()).toBeVisible();
+    const total = await cards.count();
+
+    const panel = await openPanel(page);
+    await panel.getByRole("button", { name: /^Material/ }).click();
+    await panel.getByRole("checkbox", { name: "Linen", exact: true }).check();
+    await panel.getByRole("button", { name: "Apply Filters" }).click();
+    await expect(page.getByRole("button", { name: "Filter (1)" })).toBeVisible();
+    const filtered = await cards.count();
+    expect(filtered).toBeGreaterThan(0);
+    expect(filtered).toBeLessThan(total);
+  });
+});
+
 test.describe("Accounts and orders", () => {
   test("signed-out visitors never see sample orders", async ({ page }) => {
     await page.goto("/purchases");
