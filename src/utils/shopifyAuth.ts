@@ -26,10 +26,17 @@ export interface ShopifyCustomerProfile {
   addresses?: {
     nodes: ShopifyCustomerAddress[];
   } | null;
+  orders?: {
+    nodes: Array<{
+      shippingAddress?: ShopifyCustomerAddress | null;
+      billingAddress?: ShopifyCustomerAddress | null;
+    }>;
+  } | null;
 }
 
 export interface ShopifyCustomerAddress {
   id?: string;
+  company?: string | null;
   firstName?: string | null;
   lastName?: string | null;
   address1?: string | null;
@@ -37,6 +44,7 @@ export interface ShopifyCustomerAddress {
   city?: string | null;
   provinceCode?: string | null;
   countryCode?: string | null;
+  country?: string | null;
   zip?: string | null;
   phone?: string | null;
 }
@@ -328,10 +336,42 @@ export async function fetchShopifyCustomerProfile(
             address1
             address2
             city
+            company
             provinceCode
             countryCode
+            country
             zip
             phone
+          }
+        }
+        orders(first: 10, sortKey: PROCESSED_AT, reverse: true) {
+          nodes {
+            shippingAddress {
+              firstName
+              lastName
+              address1
+              address2
+              city
+              company
+              provinceCode
+              countryCode
+              country
+              zip
+              phone
+            }
+            billingAddress {
+              firstName
+              lastName
+              address1
+              address2
+              city
+              company
+              provinceCode
+              countryCode
+              country
+              zip
+              phone
+            }
           }
         }
       `

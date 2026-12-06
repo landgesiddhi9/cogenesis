@@ -17,9 +17,13 @@ const addressStorageKey = (email: string) =>
   `cogenesis_customer_addresses:${email.trim().toLowerCase()}`;
 
 const isCustomerAddress = (value: unknown): value is ShopifyCustomerAddress => {
-  if (!value || typeof value !== "object") return false;
-  return Object.values(value).every(
-    (field) => field === null || field === undefined || typeof field === "string",
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const fields = Object.values(value);
+  return (
+    fields.every(
+      (field) => field === null || field === undefined || typeof field === "string",
+    ) &&
+    fields.some((field) => typeof field === "string" && field.trim() !== "")
   );
 };
 
@@ -34,13 +38,47 @@ const readSavedAddresses = (key: string): ShopifyCustomerAddress[] => {
   return parsed;
 };
 
+const getSyncedAddresses = (
+  profile: Awaited<ReturnType<typeof fetchShopifyCustomerProfile>>,
+) => {
+  const orderAddresses =
+    profile.orders?.nodes.flatMap((order) => [
+      order.shippingAddress,
+      order.billingAddress,
+    ]) ?? [];
+  const allAddresses = [
+    ...orderAddresses,
+    ...(profile.addresses?.nodes ?? []),
+  ].filter(isCustomerAddress);
+  const uniqueAddresses = new Map<string, ShopifyCustomerAddress>();
+
+  for (const address of allAddresses) {
+    const key = [
+      address.firstName,
+      address.lastName,
+      address.address1,
+      address.address2,
+      address.city,
+      address.provinceCode,
+      address.countryCode || address.country,
+      address.zip,
+      address.phone,
+    ]
+      .map((part) => part?.trim().toLowerCase() ?? "")
+      .join("|");
+    if (!uniqueAddresses.has(key)) uniqueAddresses.set(key, address);
+  }
+
+  return [...uniqueAddresses.values()];
+};
+
 const formatAddress = (address: ShopifyCustomerAddress) =>
   [
     [address.firstName, address.lastName].filter(Boolean).join(" "),
     address.address1,
     address.address2,
     [address.city, address.provinceCode, address.zip].filter(Boolean).join(", "),
-    address.countryCode,
+    address.countryCode || address.country,
     address.phone,
   ].filter(Boolean);
 
@@ -102,24 +140,18 @@ const AccountPage = () => {
   const [activeSection, setActiveSection] = useState<AccountSection>("menu");
   const [addresses, setAddresses] = useState<ShopifyCustomerAddress[]>([]);
   const [addressLoading, setAddressLoading] = useState(false);
-  const [addressError, setAddressError] = useState<string | null>(null);
   const hasSession = session !== null;
   const userEmail = session?.email ?? "";
 
   const openSection = (section: AccountSection) => {
     if (section === "address") {
       setAddressLoading(true);
-      setAddressError(null);
       setAddresses([]);
       if (userEmail) {
         try {
           setAddresses(readSavedAddresses(addressStorageKey(userEmail)));
         } catch (error) {
-          setAddressError(
-            error instanceof Error
-              ? error.message
-              : "Unable to read your saved address.",
-          );
+          console.error("Unable to read cached customer addresses.", error);
         }
       }
     }
@@ -142,20 +174,17 @@ const AccountPage = () => {
       })
       .then((profile) => {
         if (!active) return;
-        const savedAddresses = profile.addresses?.nodes ?? [];
+        const savedAddresses = getSyncedAddresses(profile);
+        if (savedAddresses.length === 0) return;
+
         setAddresses(savedAddresses);
         if (cacheKey) {
           localStorage.setItem(cacheKey, JSON.stringify(savedAddresses));
         }
-        setAddressError(null);
       })
       .catch((error: unknown) => {
         if (!active) return;
-        setAddressError(
-          error instanceof Error
-            ? error.message
-            : "Unable to sync your saved Shopify addresses.",
-        );
+        console.error("Unable to sync Shopify customer addresses.", error);
       })
       .finally(() => {
         if (active) setAddressLoading(false);
@@ -304,11 +333,6 @@ const AccountPage = () => {
 
             {activeSection === "address" && (
               <>
-                {addressError && (
-                  <p role="alert" className="py-3 text-[13px] text-red-700">
-                    {addressError}
-                  </p>
-                )}
                 {addresses.length > 0 ? (
                   addresses.map((address, index) => (
                     <address
@@ -324,11 +348,11 @@ const AccountPage = () => {
                   <p className="py-4 text-[14px] text-[#777]">
                     Loading saved addresses...
                   </p>
-                ) : !addressError ? (
+                ) : (
                   <p className="py-4 text-[14px] text-[#777]">
-                    No address saved yet
+                    No address is saved yet
                   </p>
-                ) : null}
+                )}
               </>
             )}
 
