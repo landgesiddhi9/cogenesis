@@ -186,7 +186,7 @@ const SearchOverlay: React.FC<Props> = ({ isOpen, onClose }) => {
               <label className="relative block pb-1 text-stone/70">
                 <input
                   ref={inputRef}
-                  className="w-full bg-transparent text-[24px] md:text-[28px] leading-none font-sans font-normal text-black placeholder:text-[#c4aea3] outline-none pr-8 pb-1"
+                  className="w-full bg-transparent text-[24px] md:text-[28px] leading-none font-sans font-normal text-black placeholder:text-black outline-none pr-8 pb-1"
                   placeholder="Search"
                   aria-label="Search"
                   autoFocus={isOpen}
