@@ -1,13 +1,8 @@
 import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
-// ── Copy ─────────────────────────────────────────────────────────────────────
-// All About Us text lives here so wording can change without touching layout.
-
 const INTRO = {
-  eyebrow: "About COGENESIS",
   title: "Quiet luxury, made accessible.",
-  body: "Quiet luxury is in the details you feel before you see: the weight of the fabric, the line of a collar, the way a garment ages with you. Every COGENESIS piece is considered, designed with restraint and made to last.",
 };
 
 const WHY_LINEN = {
@@ -42,19 +37,12 @@ const VALUES = {
 
 const STORY = {
   heading: "Our story",
-  lead: "COGENESIS was founded in 2025 in Navi Mumbai to make quiet luxury accessible: premium fabrics, clean cuts and honest pricing.",
   body: "We are a small team focused on doing a few things exceptionally well.",
   facts: [
     { label: "Founded", value: "2025" },
     { label: "Based in", value: "Navi Mumbai" },
     { label: "Starting with", value: "Linen" },
   ],
-};
-
-const NAME = {
-  heading: "Why “Cogenesis”?",
-  lead: "It’s your new origin.",
-  body: "Two origins at the same moment: the brand, and the person wearing it. COGENESIS grows alongside the people who wear it.",
 };
 
 const NEXT = {
@@ -64,79 +52,29 @@ const NEXT = {
 
 const SIGN_OFF = "Less noise. Better things.";
 
-// ── Design tokens ────────────────────────────────────────────────────────────
-// Surface #F7F5F0 · warm band #F0EBE2 · ink #1C1917 · hairline ink at 12%.
-// Every numbered band uses the same 12-column grid: a 3-column rail holding the
-// section number and label, and the content in the remaining columns. That one
-// shared rail is what lines the page up as you scroll.
-
-const CONTAINER = "max-w-[1240px] mx-auto px-6 md:px-12 lg:px-16";
-const HAIRLINE = "border-[#1C1917]/12";
-
-const Band = ({
-  id,
-  index,
-  label,
-  children,
-  tone = "light",
-}: {
-  id: string;
-  index: string;
-  label: string;
-  children: ReactNode;
-  tone?: "light" | "warm";
-}) => (
-  <section
-    id={id}
-    aria-labelledby={`${id}-label`}
-    className={`border-t ${HAIRLINE} scroll-mt-24 ${tone === "warm" ? "bg-[#F0EBE2]" : ""}`}
-  >
-    <div className={`${CONTAINER} py-14 md:py-16 lg:py-20`}>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 lg:gap-10">
-        <header className="lg:col-span-3 flex lg:flex-col items-baseline lg:items-start gap-3 lg:gap-2">
-          <span className="font-display text-[15px] lg:text-[17px] text-[#1C1917]/45 tabular-nums">{index}</span>
-          <h2
-            id={`${id}-label`}
-            className="font-sans text-[11px] md:text-[12px] font-medium uppercase tracking-[0.24em] text-[#1C1917]/70"
-          >
-            {label}
-          </h2>
-        </header>
-        <div className="lg:col-span-9">{children}</div>
-      </div>
-    </div>
-  </section>
+const BrandMark = ({ className = "" }: { className?: string }) => (
+  <img
+    src="/images/Monogram.png"
+    alt="COGENESIS mark"
+    className={`inline-block align-[-0.14em] object-contain mix-blend-multiply ${className}`}
+  />
 );
 
-/** Large serif statement that opens a band's content. */
-const Lead = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <p
-    className={`font-display text-[1.75rem] md:text-[2.2rem] lg:text-[2.5rem] font-normal leading-[1.15] tracking-[0.005em] text-[#1C1917] max-w-[40rem] ${className}`}
-  >
+const SectionHeading = ({ children }: { children: ReactNode }) => (
+  <h2 className="font-sans text-[11px] font-medium uppercase tracking-[0.2em] text-[#431C1C]">
     {children}
-  </p>
+  </h2>
 );
-
-const Body = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <p className={`font-sans text-[15px] md:text-[16px] leading-[1.8] text-[#1C1917]/72 max-w-[36rem] ${className}`}>
-    {children}
-  </p>
-);
-
-const BTN =
-  "inline-flex items-center justify-center h-[52px] px-9 font-sans text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.22em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4";
 
 const Ctas = ({
-  center = false,
   onWaitlistClick,
 }: {
-  center?: boolean;
   onWaitlistClick?: () => void;
 }) => (
-  <div className={`flex flex-col sm:flex-row gap-3 sm:gap-4 ${center ? "sm:justify-center" : ""}`}>
+  <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
     <Link
       to="/men/view-all"
-      className={`${BTN} bg-[#1C1917] text-[#F7F5F0] hover:bg-[#3a332e] focus-visible:outline-[#1C1917]`}
+      className="border-b border-[#431C1C]/50 pb-1 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-[#431C1C] transition-colors hover:border-[#261317] hover:text-[#261317] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#431C1C]"
     >
       Shop the Collection
     </Link>
@@ -144,14 +82,14 @@ const Ctas = ({
       <button
         type="button"
         onClick={onWaitlistClick}
-        className={`${BTN} border border-[#1C1917] text-[#1C1917] hover:bg-[#1C1917] hover:text-[#F7F5F0] focus-visible:outline-[#1C1917]`}
+        className="border-b border-[#431C1C]/50 pb-1 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-[#431C1C] transition-colors hover:border-[#261317] hover:text-[#261317] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#431C1C]"
       >
         Join the Waitlist
       </button>
     ) : (
       <Link
         to="/women"
-        className={`${BTN} border border-[#1C1917] text-[#1C1917] hover:bg-[#1C1917] hover:text-[#F7F5F0] focus-visible:outline-[#1C1917]`}
+        className="border-b border-[#431C1C]/50 pb-1 font-sans text-[11px] font-medium uppercase tracking-[0.16em] text-[#431C1C] transition-colors hover:border-[#261317] hover:text-[#261317] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#431C1C]"
       >
         Join the Waitlist
       </Link>
@@ -172,167 +110,197 @@ const scrollToFooterNewsletter = () => {
   window.location.assign("/#footer-newsletter");
 };
 
-const num = (n: number) => String(n + 1).padStart(2, "0");
-
-// ── Page ─────────────────────────────────────────────────────────────────────
 const AboutPage = () => {
   useEffect(() => {
     window.scrollTo({ top: 0 });
   }, []);
 
   return (
-    <main className="bg-[#F7F5F0] text-[#1C1917] font-sans">
-      {/* ── Intro: the page's one photograph ───────────────────────────── */}
-      <section aria-labelledby="about-title">
-        <div className={`${CONTAINER} pt-6 pb-12 md:pt-10 md:pb-14 lg:py-10`}>
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 md:gap-12 lg:gap-16 items-center">
-            <div className="lg:col-span-6 order-2 lg:order-1">
-              <p className="flex items-center gap-4 font-sans text-[11px] md:text-[12px] font-medium uppercase tracking-[0.24em] text-[#1C1917]/60">
-                <span aria-hidden="true" className="h-px w-10 bg-[#1C1917]/40" />
-                {INTRO.eyebrow}
-              </p>
-              <h1
-                id="about-title"
-                className="mt-5 md:mt-6 font-display text-[2.6rem] md:text-[3.6rem] lg:text-[4.2rem] font-normal leading-[1.02] tracking-[0.005em] text-[#1C1917]"
-              >
-                {INTRO.title}
-              </h1>
-              <Body className="mt-7 md:mt-8 max-w-[34rem]">{INTRO.body}</Body>
-              <div className="mt-8 md:mt-9">
-                <Ctas onWaitlistClick={scrollToFooterNewsletter} />
-              </div>
-            </div>
+    <main className="bg-ivory font-sans text-[#261317]">
+      <div className="mx-auto max-w-[1080px] px-6 pb-20 md:px-10 md:pb-28">
+        <section
+          aria-labelledby="about-title"
+          className="pt-6 md:pt-12"
+        >
+          <figure className="mx-auto max-w-[520px]">
+            <img
+              src="/images/S4image1.jpg"
+              alt="A man in a COGENESIS brown linen cuban-collar shirt"
+              className="aspect-[4/5] w-full object-cover object-top"
+              fetchPriority="high"
+            />
+          </figure>
 
-            <figure className="lg:col-span-6 order-1 lg:order-2 m-0">
-              <div className="aspect-[4/3] md:aspect-[5/4] lg:aspect-auto lg:h-[clamp(440px,calc(100svh-64px-5rem),760px)] overflow-hidden bg-[#E9E3D8]">
-                <img
-                  src="/images/S4image1.jpg"
-                  alt="A man in a COGENESIS brown linen cuban-collar shirt"
-                  className="w-full h-full object-cover object-top"
-                  fetchPriority="high"
-                />
-              </div>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 01 Why linen ───────────────────────────────────────────────── */}
-      <Band id="why-linen" index="01" label={WHY_LINEN.heading}>
-        <div className="grid grid-cols-1 md:grid-cols-9 gap-8 md:gap-10">
-          <div className="md:col-span-5">
-            <Lead>{WHY_LINEN.lead}</Lead>
-            <Body className="mt-5">{WHY_LINEN.body}</Body>
-          </div>
-          <blockquote className={`md:col-span-4 md:self-end m-0 pt-6 md:pt-0 md:pl-8 border-t md:border-t-0 md:border-l ${HAIRLINE}`}>
-            <p className="font-display italic text-[1.6rem] md:text-[1.85rem] lg:text-[2rem] leading-[1.2] text-[#1C1917]/85">
-              {WHY_LINEN.pull}
+          <div className="mx-auto mt-10 max-w-[680px] text-center md:mt-14">
+            <p className="flex items-center justify-center gap-2 font-sans text-[10px] font-medium uppercase tracking-[0.2em] text-[#431C1C]">
+              <span>About</span>
+              <BrandMark className="h-[1.35em] w-[1.35em]" />
             </p>
-          </blockquote>
-        </div>
-      </Band>
+            <h1
+              id="about-title"
+              className="mt-4 font-display text-[2.4rem] font-normal leading-[1.08] text-[#261317] md:text-[3.5rem]"
+            >
+              {INTRO.title}
+            </h1>
+            <p className="mx-auto mt-6 max-w-[620px] font-sans text-[15px] leading-[1.9] text-[#261317]/80 md:text-[17px]">
+              Quiet luxury is in the details you feel before you see: the weight
+              of the fabric, the line of a collar, the way a garment ages with
+              you. Every <BrandMark className="h-[1em] w-[1em]" /> piece is
+              considered, designed with restraint and made to last.
+            </p>
+            <div className="mt-7 flex justify-center">
+              <Ctas onWaitlistClick={scrollToFooterNewsletter} />
+            </div>
+          </div>
+        </section>
 
-      {/* ── 02 The fabrics: a quiet spec sheet ─────────────────────────── */}
-      <Band id="the-fabrics" index="02" label={FABRICS.heading} tone="warm">
-        <div className="grid grid-cols-1 lg:grid-cols-9 gap-8 lg:gap-10">
-        <div className="lg:col-span-4">
-          <Lead>{FABRICS.lead}</Lead>
-          <Body className="mt-3">{FABRICS.body}</Body>
-          <p className="hidden lg:block mt-8 font-sans text-[13px] leading-relaxed text-[#1C1917]/60 max-w-[22rem]">
+        <section
+          aria-labelledby="our-story-heading"
+          className="mx-auto mt-20 max-w-[680px] border-t border-[#431C1C]/15 pt-10 md:mt-28 md:pt-14"
+        >
+          <SectionHeading>
+            <span id="our-story-heading">{STORY.heading}</span>
+          </SectionHeading>
+          <p className="mt-5 font-display text-[1.75rem] leading-[1.3] text-[#261317] md:text-[2.2rem]">
+            <BrandMark className="h-[0.85em] w-[0.85em]" /> was founded in 2025
+            in Navi Mumbai to make quiet luxury accessible: premium fabrics,
+            clean cuts and honest pricing.
+          </p>
+          <p className="mt-5 max-w-[560px] text-[15px] leading-[1.9] text-[#261317]/80 md:text-[16px]">
+            {STORY.body}
+          </p>
+          <dl className="mt-9 grid grid-cols-3 border-t border-[#431C1C]/15 pt-5">
+            {STORY.facts.map((fact) => (
+              <div key={fact.label} className="pr-3">
+                <dt className="font-sans text-[9px] uppercase tracking-[0.16em] text-[#431C1C]/75 md:text-[10px]">
+                  {fact.label}
+                </dt>
+                <dd className="mt-2 font-display text-[1.2rem] text-[#261317] md:text-[1.5rem]">
+                  {fact.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section
+          id="why-linen"
+          aria-labelledby="why-linen-heading"
+          className="mx-auto mt-20 max-w-[680px] border-t border-[#431C1C]/15 pt-10 md:mt-28 md:pt-14"
+        >
+          <SectionHeading>
+            <span id="why-linen-heading">{WHY_LINEN.heading}</span>
+          </SectionHeading>
+          <p className="mt-5 font-display text-[1.75rem] leading-[1.3] text-[#261317] md:text-[2.2rem]">
+            {WHY_LINEN.lead}
+          </p>
+          <p className="mt-4 max-w-[560px] text-[15px] leading-[1.9] text-[#261317]/80 md:text-[16px]">
+            {WHY_LINEN.body}
+          </p>
+          <blockquote className="mt-7 border-l border-[#431C1C]/45 pl-5 font-display text-[1.35rem] italic leading-[1.4] text-[#431C1C] md:text-[1.6rem]">
+            {WHY_LINEN.pull}
+          </blockquote>
+        </section>
+
+        <section
+          id="the-fabrics"
+          aria-labelledby="fabrics-heading"
+          className="mx-auto mt-20 max-w-[680px] border-t border-[#431C1C]/15 pt-10 md:mt-28 md:pt-14"
+        >
+          <SectionHeading>
+            <span id="fabrics-heading">{FABRICS.heading}</span>
+          </SectionHeading>
+          <p className="mt-5 font-display text-[1.6rem] leading-[1.3] text-[#261317] md:text-[2rem]">
+            {FABRICS.lead}
+          </p>
+          <p className="mt-3 text-[15px] leading-[1.9] text-[#261317]/80 md:text-[16px]">
+            {FABRICS.body}
+          </p>
+          <ul className="mt-7 border-t border-[#431C1C]/15">
+            {FABRICS.items.map((fabric) => (
+              <li
+                key={fabric.name}
+                className="grid gap-1 border-b border-[#431C1C]/15 py-4 sm:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] sm:gap-6"
+              >
+                <h3 className="font-display text-[1.2rem] text-[#261317] md:text-[1.35rem]">
+                  {fabric.name}
+                </h3>
+                <p className="text-[13px] leading-[1.8] text-[#261317]/75 md:text-[14px]">
+                  {fabric.description}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-5 text-[13px] leading-[1.8] text-[#261317]/75 md:text-[14px]">
             {FABRICS.closing}
           </p>
-        </div>
+        </section>
 
-        <ol className={`lg:col-span-5 border-t ${HAIRLINE}`}>
-          {FABRICS.items.map((f, i) => (
-            <li
-              key={f.name}
-              className={`grid grid-cols-[2.25rem_1fr] md:grid-cols-[3rem_minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-[2.25rem_1fr] gap-x-4 md:gap-x-8 gap-y-1 items-baseline py-4 md:py-5 lg:py-4 border-b ${HAIRLINE}`}
-            >
-              <span className="font-sans text-[11px] tracking-[0.2em] text-[#1C1917]/45 tabular-nums">{num(i)}</span>
-              <h3 className="font-display text-[1.3rem] md:text-[1.5rem] leading-tight text-[#1C1917]">{f.name}</h3>
-              <p className="col-start-2 md:col-start-3 lg:col-start-2 font-sans text-[14px] md:text-[15px] leading-relaxed text-[#1C1917]/70">
-                {f.description}
-              </p>
-            </li>
-          ))}
-        </ol>
+        <section
+          aria-labelledby="values-heading"
+          className="mx-auto mt-20 max-w-[900px] border-t border-[#431C1C]/15 pt-10 md:mt-28 md:pt-14"
+        >
+          <SectionHeading>
+            <span id="values-heading">{VALUES.heading}</span>
+          </SectionHeading>
+          <ul className="mt-7 grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
+            {VALUES.items.map((value) => (
+              <li key={value.name} className="border-t border-[#431C1C]/20 pt-4">
+                <h3 className="font-display text-[1.35rem] text-[#261317]">
+                  {value.name}
+                </h3>
+                <p className="mt-2 text-[13px] leading-[1.8] text-[#261317]/75">
+                  {value.description}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-        <p className="lg:hidden font-sans text-[13px] md:text-[14px] leading-relaxed text-[#1C1917]/60 max-w-[38rem]">
-          {FABRICS.closing}
-        </p>
-        </div>
-      </Band>
+        <section
+          aria-labelledby="why-cogenesis-heading"
+          className="mx-auto mt-20 max-w-[680px] border-t border-[#431C1C]/15 pt-10 md:mt-28 md:pt-14"
+        >
+          <SectionHeading>
+            <span id="why-cogenesis-heading">
+              Why <BrandMark className="h-[1.35em] w-[1.35em]" />?
+            </span>
+          </SectionHeading>
+          <p className="mt-5 font-display text-[1.8rem] leading-[1.25] text-[#261317] md:text-[2.3rem]">
+            It’s your new origin.
+          </p>
+          <p className="mt-4 max-w-[560px] text-[15px] leading-[1.9] text-[#261317]/80 md:text-[16px]">
+            Two origins at the same moment: the brand, and the person wearing
+            it. <BrandMark className="h-[1em] w-[1em]" /> grows alongside the
+            people who wear it.
+          </p>
+        </section>
 
-      {/* ── 03 What we stand for ───────────────────────────────────────── */}
-      <Band id="what-we-stand-for" index="03" label={VALUES.heading}>
-        <ul className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-x-8 lg:gap-x-10 gap-y-8 md:gap-y-10">
-          {VALUES.items.map((v, i) => (
-            <li key={v.name} className="pt-5 border-t border-[#1C1917]/25">
-              <span className="font-sans text-[11px] tracking-[0.2em] text-[#1C1917]/45 tabular-nums">{num(i)}</span>
-              <h3 className="mt-3 font-display text-[1.5rem] md:text-[1.7rem] leading-tight text-[#1C1917]">{v.name}</h3>
-              <p className="mt-2 font-sans text-[14px] md:text-[15px] leading-relaxed text-[#1C1917]/70">{v.description}</p>
-            </li>
-          ))}
-        </ul>
-      </Band>
+        <section
+          aria-labelledby="whats-next-heading"
+          className="mx-auto mt-20 max-w-[680px] border-t border-[#431C1C]/15 pt-10 md:mt-28 md:pt-14"
+        >
+          <SectionHeading>
+            <span id="whats-next-heading">{NEXT.heading}</span>
+          </SectionHeading>
+          <p className="mt-5 max-w-[560px] text-[15px] leading-[1.9] text-[#261317]/80 md:text-[16px]">
+            {NEXT.body}
+          </p>
+        </section>
 
-      {/* ── 04 Our story ───────────────────────────────────────────────── */}
-      <Band id="our-story" index="04" label={STORY.heading}>
-        <Lead className="max-w-[46rem]">{STORY.lead}</Lead>
-        <Body className="mt-5">{STORY.body}</Body>
-
-        <dl className={`mt-10 md:mt-12 grid grid-cols-3 border-t ${HAIRLINE}`}>
-          {STORY.facts.map((f, i) => (
-            <div key={f.label} className={`pt-4 ${i > 0 ? `pl-4 md:pl-8 border-l ${HAIRLINE}` : "pr-4"}`}>
-              <dt className="font-sans text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#1C1917]/50">{f.label}</dt>
-              <dd className="m-0 mt-2 font-display text-[1.2rem] md:text-[1.5rem] leading-tight text-[#1C1917]">{f.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </Band>
-
-      {/* ── Why "Cogenesis"? — the page's one dark moment ──────────────── */}
-      <section id="why-cogenesis" aria-labelledby="why-cogenesis-label" className="bg-[#1C1917] scroll-mt-24">
-        <div className={`${CONTAINER} py-20 md:py-24 lg:py-28`}>
-          <div className="max-w-[46rem] mx-auto text-center">
-            <h2
-              id="why-cogenesis-label"
-              className="font-sans text-[11px] md:text-[12px] font-medium uppercase tracking-[0.24em] text-[#F7F5F0]/60"
-            >
-              {NAME.heading}
-            </h2>
-            <p className="mt-7 font-display text-[2.6rem] md:text-[3.6rem] lg:text-[4.2rem] leading-[1.02] text-[#F7F5F0]">
-              {NAME.lead}
-            </p>
-            <span aria-hidden="true" className="block mx-auto mt-8 h-px w-12 bg-[#F7F5F0]/35" />
-            <p className="mt-8 font-sans text-[15px] md:text-[16px] leading-[1.8] text-[#F7F5F0]/75">{NAME.body}</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── 05 What's next ────────────────────────────────────────────── */}
-      <Band id="whats-next" index="05" label={NEXT.heading}>
-        <Lead className="max-w-[44rem]">{NEXT.body}</Lead>
-      </Band>
-
-      {/* ── Sign-off ───────────────────────────────────────────────────── */}
-      <section aria-label="Shop COGENESIS" className={`border-t ${HAIRLINE}`}>
-        <div className={`${CONTAINER} py-14 md:py-16 lg:py-20 text-center`}>
-          <img
-            src="/images/Monogram.png"
-            alt="COGENESIS monogram"
-            className="mx-auto h-20 md:h-24 w-auto mix-blend-multiply"
-            loading="lazy"
-          />
-          <p className="mt-5 md:mt-6 font-display text-[2rem] md:text-[2.6rem] leading-tight text-[#1C1917]">
+        <section
+          aria-label="Shop COGENESIS"
+          className="mx-auto mt-20 max-w-[680px] border-t border-[#431C1C]/15 pt-10 md:mt-28 md:pt-14"
+        >
+          <BrandMark className="h-8 w-8" />
+          <p className="mt-3 font-display text-[1.8rem] text-[#261317] md:text-[2.2rem]">
             {SIGN_OFF}
           </p>
-          <div className="mt-8 md:mt-10">
-            <Ctas center />
+          <div className="mt-5">
+            <Ctas onWaitlistClick={scrollToFooterNewsletter} />
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 };
