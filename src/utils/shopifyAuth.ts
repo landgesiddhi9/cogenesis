@@ -23,6 +23,22 @@ export interface ShopifyCustomerProfile {
   } | null;
   email?: string | null;
   displayName?: string | null;
+  addresses?: {
+    nodes: ShopifyCustomerAddress[];
+  } | null;
+}
+
+export interface ShopifyCustomerAddress {
+  id?: string;
+  firstName?: string | null;
+  lastName?: string | null;
+  address1?: string | null;
+  address2?: string | null;
+  city?: string | null;
+  provinceCode?: string | null;
+  countryCode?: string | null;
+  zip?: string | null;
+  phone?: string | null;
 }
 
 export interface ShopifyTokenResponse {
@@ -299,8 +315,27 @@ export async function exchangeAuthorizationCode(
 
 export async function fetchShopifyCustomerProfile(
   accessToken: string,
+  includeAddresses = false,
 ): Promise<ShopifyCustomerProfile> {
   const configuration = await discoverCustomerAccountApi();
+  const addressesQuery = includeAddresses
+    ? `
+        addresses(first: 10) {
+          nodes {
+            id
+            firstName
+            lastName
+            address1
+            address2
+            city
+            provinceCode
+            countryCode
+            zip
+            phone
+          }
+        }
+      `
+    : "";
   const query = `
     query CurrentCustomer {
       customer {
@@ -310,6 +345,7 @@ export async function fetchShopifyCustomerProfile(
         emailAddress {
           emailAddress
         }
+        ${addressesQuery}
       }
     }
   `;

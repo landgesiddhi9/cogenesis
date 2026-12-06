@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import allPaymentIcons from "../assets/payments/all in one.png";
 
 type NewsletterState =
@@ -12,9 +12,23 @@ type NewsletterState =
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Footer = () => {
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [newsletterState, setNewsletterState] =
     useState<NewsletterState>("idle");
+
+  useEffect(() => {
+    if (location.hash !== "#footer-newsletter") return;
+
+    const frame = window.requestAnimationFrame(() => {
+      const target = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-footer-newsletter]"),
+      ).find((element) => element.getClientRects().length > 0);
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [location.hash, location.pathname]);
 
   useEffect(() => {
     if (newsletterState === "success") {
@@ -92,52 +106,58 @@ const Footer = () => {
       {/* ── Mobile footer ── */}
       <div className="md:hidden px-5 pt-4 pb-3">
         {/* Newsletter */}
-        <h3 className="font-sans text-[11px] tracking-[0.2em] uppercase text-[#65220e] font-semibold pb-1 border-b border-[#65220e]/40 inline-block">
-          Newsletter
-        </h3>
-        <form
-          noValidate
-          onSubmit={handleSubscribe}
-          className="flex items-center border-b border-[#b5a978] mt-2"
+        <div
+          id="footer-newsletter-mobile"
+          data-footer-newsletter
+          className="scroll-mt-20"
         >
-          <label htmlFor="footer-newsletter-email-mobile" className="sr-only">
-            Email address
-          </label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => handleEmailChange(e.target.value)}
-            placeholder="Email address"
-            className="flex-1 bg-transparent font-sans text-[12px] text-[#3d3929] placeholder:text-[#a09882] py-2 outline-none"
-            id="footer-newsletter-email-mobile"
-          />
-          <input
-            type="text"
-            name="company"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            className="sr-only"
-          />
-          <button
-            type="submit"
-            disabled={newsletterState === "submitting"}
-            className="font-sans text-[10px] tracking-[0.15em] uppercase text-[#3d3929] py-2 font-semibold"
+          <h3 className="font-sans text-[11px] tracking-[0.2em] uppercase text-[#65220e] font-semibold pb-1 border-b border-[#65220e]/40 inline-block">
+            Newsletter
+          </h3>
+          <form
+            noValidate
+            onSubmit={handleSubscribe}
+            className="flex items-center border-b border-[#b5a978] mt-2"
           >
-            Subscribe
-          </button>
-        </form>
-        <p className="mt-2 mb-5 font-sans text-[10px] leading-4 text-[#7a7260]">
-          By subscribing you agree to receive marketing emails.
-          <span className="block mt-[3px]">Unsubscribe anytime.</span>
-        </p>
-        <p
-          aria-live="polite"
-          aria-atomic="true"
-          className="font-sans text-[10px] leading-4 text-[#7a7260]"
-        >
-          {newsletterMessage}
-        </p>
+            <label htmlFor="footer-newsletter-email-mobile" className="sr-only">
+              Email address
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => handleEmailChange(e.target.value)}
+              placeholder="Email address"
+              className="flex-1 bg-transparent font-sans text-[12px] text-[#3d3929] placeholder:text-[#a09882] py-2 outline-none"
+              id="footer-newsletter-email-mobile"
+            />
+            <input
+              type="text"
+              name="company"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="sr-only"
+            />
+            <button
+              type="submit"
+              disabled={newsletterState === "submitting"}
+              className="font-sans text-[10px] tracking-[0.15em] uppercase text-[#3d3929] py-2 font-semibold"
+            >
+              Subscribe
+            </button>
+          </form>
+          <p className="mt-2 mb-5 font-sans text-[10px] leading-4 text-[#7a7260]">
+            By subscribing you agree to receive marketing emails.
+            <span className="block mt-[3px]">Unsubscribe anytime.</span>
+          </p>
+          <p
+            aria-live="polite"
+            aria-atomic="true"
+            className="font-sans text-[10px] leading-4 text-[#7a7260]"
+          >
+            {newsletterMessage}
+          </p>
+        </div>
 
         {/* Customer Care */}
         <div className="mb-4">
@@ -309,54 +329,60 @@ const Footer = () => {
               </p>
 
               {/* Newsletter — pushed further down via mb-14 above */}
-              <h3 className="font-sans text-[12px] tracking-[0.2em] uppercase text-[#65220e] mb-1 font-semibold pb-1.5 border-b border-[#65220e]/40 inline-block">
-                Newsletter
-              </h3>
-              <div className="mt-4">
-                <form
-                  noValidate
-                  onSubmit={handleSubscribe}
-                  className="flex items-center border-b border-[#b5a978] max-w-[420px]"
-                >
-                  <label htmlFor="footer-email-input" className="sr-only">
-                    Email address
-                  </label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => handleEmailChange(e.target.value)}
-                    placeholder="Email address"
-                    className="flex-1 bg-transparent font-sans text-[13px] text-[#3d3929] placeholder:text-[#a09882] py-2.5 pr-3 outline-none"
-                    id="footer-email-input"
-                  />
-                  <input
-                    type="text"
-                    name="company"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    aria-hidden="true"
-                    className="sr-only"
-                  />
-                  <button
-                    type="submit"
-                    disabled={newsletterState === "submitting"}
-                    className="font-sans text-[11px] tracking-[0.15em] uppercase text-[#3d3929] hover:text-[#3d3929] transition-colors duration-300 py-2.5 pl-3 font-semibold"
-                    id="footer-subscribe-btn"
+              <div
+                id="footer-newsletter-desktop"
+                data-footer-newsletter
+                className="scroll-mt-20"
+              >
+                <h3 className="font-sans text-[12px] tracking-[0.2em] uppercase text-[#65220e] mb-1 font-semibold pb-1.5 border-b border-[#65220e]/40 inline-block">
+                  Newsletter
+                </h3>
+                <div className="mt-4">
+                  <form
+                    noValidate
+                    onSubmit={handleSubscribe}
+                    className="flex items-center border-b border-[#b5a978] max-w-[420px]"
                   >
-                    Subscribe
-                  </button>
-                </form>
-                <p className="mt-2 font-sans text-[10px] leading-4 text-[#7a7260]">
-                  By subscribing you agree to receive marketing emails.
-                  <span className="block mt-[3px]">Unsubscribe anytime.</span>
-                </p>
-                <p
-                  aria-live="polite"
-                  aria-atomic="true"
-                  className="mt-1 font-sans text-[10px] leading-4 text-[#7a7260]"
-                >
-                  {newsletterMessage}
-                </p>
+                    <label htmlFor="footer-email-input" className="sr-only">
+                      Email address
+                    </label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => handleEmailChange(e.target.value)}
+                      placeholder="Email address"
+                      className="flex-1 bg-transparent font-sans text-[13px] text-[#3d3929] placeholder:text-[#a09882] py-2.5 pr-3 outline-none"
+                      id="footer-email-input"
+                    />
+                    <input
+                      type="text"
+                      name="company"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="sr-only"
+                    />
+                    <button
+                      type="submit"
+                      disabled={newsletterState === "submitting"}
+                      className="font-sans text-[11px] tracking-[0.15em] uppercase text-[#3d3929] hover:text-[#3d3929] transition-colors duration-300 py-2.5 pl-3 font-semibold"
+                      id="footer-subscribe-btn"
+                    >
+                      Subscribe
+                    </button>
+                  </form>
+                  <p className="mt-2 font-sans text-[10px] leading-4 text-[#7a7260]">
+                    By subscribing you agree to receive marketing emails.
+                    <span className="block mt-[3px]">Unsubscribe anytime.</span>
+                  </p>
+                  <p
+                    aria-live="polite"
+                    aria-atomic="true"
+                    className="mt-1 font-sans text-[10px] leading-4 text-[#7a7260]"
+                  >
+                    {newsletterMessage}
+                  </p>
+                </div>
               </div>
             </div>
 

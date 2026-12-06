@@ -126,7 +126,13 @@ const Body = ({ children, className = "" }: { children: ReactNode; className?: s
 const BTN =
   "inline-flex items-center justify-center h-[52px] px-9 font-sans text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.22em] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4";
 
-const Ctas = ({ center = false }: { center?: boolean }) => (
+const Ctas = ({
+  center = false,
+  onWaitlistClick,
+}: {
+  center?: boolean;
+  onWaitlistClick?: () => void;
+}) => (
   <div className={`flex flex-col sm:flex-row gap-3 sm:gap-4 ${center ? "sm:justify-center" : ""}`}>
     <Link
       to="/men/view-all"
@@ -134,14 +140,37 @@ const Ctas = ({ center = false }: { center?: boolean }) => (
     >
       Shop the Collection
     </Link>
-    <Link
-      to="/women"
-      className={`${BTN} border border-[#1C1917] text-[#1C1917] hover:bg-[#1C1917] hover:text-[#F7F5F0] focus-visible:outline-[#1C1917]`}
-    >
-      Join the Waitlist
-    </Link>
+    {onWaitlistClick ? (
+      <button
+        type="button"
+        onClick={onWaitlistClick}
+        className={`${BTN} border border-[#1C1917] text-[#1C1917] hover:bg-[#1C1917] hover:text-[#F7F5F0] focus-visible:outline-[#1C1917]`}
+      >
+        Join the Waitlist
+      </button>
+    ) : (
+      <Link
+        to="/women"
+        className={`${BTN} border border-[#1C1917] text-[#1C1917] hover:bg-[#1C1917] hover:text-[#F7F5F0] focus-visible:outline-[#1C1917]`}
+      >
+        Join the Waitlist
+      </Link>
+    )}
   </div>
 );
+
+const scrollToFooterNewsletter = () => {
+  const target = Array.from(
+    document.querySelectorAll<HTMLElement>("[data-footer-newsletter]"),
+  ).find((element) => element.getClientRects().length > 0);
+
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+
+  window.location.assign("/#footer-newsletter");
+};
 
 const num = (n: number) => String(n + 1).padStart(2, "0");
 
@@ -170,7 +199,7 @@ const AboutPage = () => {
               </h1>
               <Body className="mt-7 md:mt-8 max-w-[34rem]">{INTRO.body}</Body>
               <div className="mt-8 md:mt-9">
-                <Ctas />
+                <Ctas onWaitlistClick={scrollToFooterNewsletter} />
               </div>
             </div>
 
