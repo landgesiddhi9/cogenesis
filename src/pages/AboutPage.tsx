@@ -1,46 +1,36 @@
-import { useEffect, useState } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 // ── Copy ─────────────────────────────────────────────────────────────────────
-// All About Us text lives here so it can be swapped for final approved copy
-// without touching layout. Lines marked DRAFT were written from the content
-// brief and should be replaced with the approved wording.
+// All About Us text lives here so wording can change without touching layout.
 
 const INTRO = {
-  title: "About COGENESIS",
-  tagline: "Quiet luxury, made accessible.",
-  // DRAFT
+  eyebrow: "About COGENESIS",
+  title: "Quiet luxury, made accessible.",
   body: "Quiet luxury is in the details you feel before you see: the weight of the fabric, the line of a collar, the way a garment ages with you. Every COGENESIS piece is considered, designed with restraint and made to last.",
 };
 
 const WHY_LINEN = {
   heading: "Why linen",
-  // DRAFT
-  body: [
-    "Linen is an honest fabric. It is breathable and comfortable in the heat, and it softens with every wash.",
-    "It is a luxury that rewards patience.",
-  ],
+  body: "Linen is an honest fabric. It is breathable and comfortable in the heat, and it softens with every wash.",
+  pull: "It is a luxury that rewards patience.",
 };
 
 const FABRICS = {
   heading: "The fabrics",
-  intro:
-    "Our first collection is cut from four fabrics. The finer the yarn, the lighter the cloth.",
+  intro: "Our first collection is cut from four fabrics. The finer the yarn, the lighter the cloth.",
   items: [
-    // DRAFT descriptions
     { name: "60 lea pure linen", description: "Our finest yarn. Light and soft." },
     { name: "40 lea pure linen", description: "A heavier yarn with more body." },
     { name: "80% linen, 20% lyocell", description: "Linen with added drape and smoothness." },
     { name: "40% linen, 60% cotton", description: "Linen texture with the ease of cotton." },
   ],
-  closing:
-    "Choose pure linen for a lighter, softer feel, or a blend for more structure and easier care.",
+  closing: "Choose pure linen for a lighter, softer feel, or a blend for more structure and easier care.",
 };
 
 const VALUES = {
   heading: "What we stand for",
   items: [
-    // DRAFT descriptions
     { name: "Restraint", description: "Nothing added that does not need to be there." },
     { name: "Premium materials", description: "Fabric comes first." },
     { name: "Fair pricing", description: "Honest prices for well-made clothing." },
@@ -50,7 +40,6 @@ const VALUES = {
 
 const STORY = {
   heading: "Our story",
-  // DRAFT
   body: [
     "COGENESIS was founded in 2025 in Navi Mumbai to make quiet luxury accessible: premium fabrics, clean cuts and honest pricing.",
     "We are a small team focused on doing a few things exceptionally well.",
@@ -60,193 +49,257 @@ const STORY = {
 const NAME = {
   heading: "Why “Cogenesis”?",
   lead: "It’s your new origin.",
-  // DRAFT
-  body: [
-    "Two origins at the same moment: the brand, and the person wearing it. COGENESIS grows alongside the people who wear it.",
-  ],
+  body: "Two origins at the same moment: the brand, and the person wearing it. COGENESIS grows alongside the people who wear it.",
 };
 
 const NEXT = {
   heading: "What’s next",
-  // DRAFT
-  body: [
-    "We are starting with linen. Our women’s collection is coming soon, made to the same standard.",
-  ],
-  closing: "Less noise. Better things.",
+  body: "We are starting with linen. Our women’s collection is coming soon, made to the same standard.",
 };
 
-// ── Section navigation ───────────────────────────────────────────────────────
-const SECTIONS = [
-  { id: "why-linen", label: WHY_LINEN.heading },
-  { id: "the-fabrics", label: FABRICS.heading },
-  { id: "what-we-stand-for", label: VALUES.heading },
-  { id: "our-story", label: STORY.heading },
-  { id: "why-cogenesis", label: NAME.heading },
-  { id: "whats-next", label: NEXT.heading },
-];
+const SIGN_OFF = "Less noise. Better things.";
 
-// Shared definition-list row, styled to sit inside .policy-prose
-const TermList = ({ items }: { items: { name: string; description: string }[] }) => (
-  <dl className="mb-6 border-t border-[#e2d9ce]">
-    {items.map((item) => (
-      <div
-        key={item.name}
-        className="grid grid-cols-1 sm:grid-cols-[minmax(0,14rem)_1fr] gap-1 sm:gap-6 py-4 border-b border-[#e2d9ce]"
-      >
-        <dt className="font-display text-[1.15rem] md:text-[1.2rem] font-medium tracking-[0.02em] text-[#261317] leading-snug">
-          {item.name}
-        </dt>
-        <dd className="m-0">{item.description}</dd>
-      </div>
-    ))}
-  </dl>
+// ── Building blocks ──────────────────────────────────────────────────────────
+// Surface #F7F5F0, ink #1C1917, hairlines #1C1917 at 12% opacity.
+
+const Band = ({
+  id,
+  children,
+  className = "",
+  labelledBy,
+}: {
+  id?: string;
+  children: ReactNode;
+  className?: string;
+  labelledBy?: string;
+}) => (
+  <section
+    id={id}
+    aria-labelledby={labelledBy}
+    className={`border-t border-[#1C1917]/12 scroll-mt-24 ${className}`}
+  >
+    <div className="max-w-[1240px] mx-auto px-6 md:px-12 lg:px-16 py-12 md:py-16 lg:py-20">
+      {children}
+    </div>
+  </section>
 );
+
+const Eyebrow = ({ children, id }: { children: ReactNode; id?: string }) => (
+  <p id={id} className="font-sans text-[11px] md:text-[12px] font-medium uppercase tracking-[0.24em] text-[#1C1917]/60">
+    {children}
+  </p>
+);
+
+const Heading = ({ children, id }: { children: ReactNode; id?: string }) => (
+  <h2
+    id={id}
+    className="font-display text-[2rem] md:text-[2.5rem] lg:text-[2.85rem] font-normal leading-[1.08] tracking-[0.01em] text-[#1C1917]"
+  >
+    {children}
+  </h2>
+);
+
+const Body = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
+  <p className={`font-sans text-[15px] md:text-[16px] leading-[1.8] text-[#1C1917]/75 ${className}`}>
+    {children}
+  </p>
+);
+
+const Ctas = ({ center = false }: { center?: boolean }) => (
+  <div className={`flex flex-col sm:flex-row gap-3 sm:gap-4 ${center ? "sm:justify-center" : ""}`}>
+    <Link
+      to="/men/view-all"
+      className="inline-flex items-center justify-center h-[52px] px-9 bg-[#1C1917] text-[#F7F5F0] font-sans text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.22em] hover:bg-[#3a332e] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1C1917]"
+    >
+      Shop the Collection
+    </Link>
+    <Link
+      to="/women"
+      className="inline-flex items-center justify-center h-[52px] px-9 border border-[#1C1917] text-[#1C1917] font-sans text-[11px] md:text-[12px] font-semibold uppercase tracking-[0.22em] hover:bg-[#1C1917] hover:text-[#F7F5F0] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1C1917]"
+    >
+      Join the Waitlist
+    </Link>
+  </div>
+);
+
+const pad = (n: number) => String(n + 1).padStart(2, "0");
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 const AboutPage = () => {
-  const [activeId, setActiveId] = useState<string>(SECTIONS[0].id);
-
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0 });
   }, []);
-
-  // Highlight the section currently in view in the sidebar
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "-20% 0px -60% 0px" },
-    );
-
-    SECTIONS.forEach(({ id }) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const scrollToSection = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
 
   return (
-    <main className="bg-ivory min-h-[100svh] font-sans">
-      {/* ── Page Header (matches PolicyPage) ─────────────────────────────── */}
-      <header className="border-b border-[#ddd5c8]/70 bg-ivory">
-        <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-20 py-4 md:py-6">
-          <h1 className="font-display text-[2rem] md:text-[2.75rem] lg:text-[3.25rem] font-medium leading-[1.1] tracking-[0.02em] text-[#261317] mb-2 md:mb-3">
-            {INTRO.title}
-          </h1>
-          <p className="font-sans text-[13px] md:text-[14px] text-[#7a7260] leading-relaxed max-w-lg">
-            {INTRO.tagline}
-          </p>
+    <main className="bg-[#F7F5F0] text-[#1C1917] font-sans">
+      {/* 1 ── Hero ─────────────────────────────────────────────────────── */}
+      <section aria-labelledby="about-title">
+        <div className="max-w-[1240px] mx-auto px-6 md:px-12 lg:px-16 pt-6 pb-12 md:pt-10 md:pb-14 lg:py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 md:gap-14 lg:gap-16 items-center">
+            <div className="lg:col-span-6 order-2 lg:order-1">
+              <Eyebrow>{INTRO.eyebrow}</Eyebrow>
+              <h1
+                id="about-title"
+                className="mt-5 md:mt-6 font-display text-[2.6rem] md:text-[3.6rem] lg:text-[4.2rem] font-normal leading-[1.02] tracking-[0.005em] text-[#1C1917]"
+              >
+                {INTRO.title}
+              </h1>
+              <Body className="mt-7 md:mt-8 max-w-[34rem]">{INTRO.body}</Body>
+              <div className="mt-8 md:mt-9">
+                <Ctas />
+              </div>
+            </div>
+
+            <figure className="lg:col-span-6 order-1 lg:order-2 m-0">
+              <div className="aspect-[4/3] md:aspect-[5/4] lg:aspect-auto lg:h-[clamp(440px,calc(100svh-64px-5rem),760px)] overflow-hidden bg-[#E9E3D8]">
+                <img
+                  src="/images/S4image1.jpg"
+                  alt="A man in a COGENESIS brown linen cuban-collar shirt"
+                  className="w-full h-full object-cover object-top"
+                  fetchPriority="high"
+                />
+              </div>
+            </figure>
+          </div>
         </div>
-      </header>
+      </section>
 
-      {/* ── Layout: Section nav + Content ────────────────────────────────── */}
-      <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-20 py-7 md:py-10 pb-20 md:pb-28">
-        <div className="flex flex-col md:flex-row gap-8 md:gap-16 lg:gap-20">
-          <aside className="md:w-[220px] lg:w-[240px] shrink-0 md:sticky md:top-24 md:self-start">
-            <nav
-              className="flex flex-row md:flex-col gap-0 overflow-x-auto md:overflow-x-visible
-                         -mx-6 px-6 md:mx-0 md:px-0
-                         scrollbar-hide border-b border-[#ddd5c8]/60 md:border-b-0
-                         pb-5 md:pb-0 mb-8 md:mb-0"
-              aria-label="About sections"
-            >
-              {SECTIONS.map((section) => {
-                const isActive = section.id === activeId;
-                return (
-                  <button
-                    key={section.id}
-                    type="button"
-                    onClick={() => scrollToSection(section.id)}
-                    className={[
-                      "whitespace-nowrap md:whitespace-normal text-left",
-                      "font-sans text-[12px] md:text-[13px] tracking-[0.04em]",
-                      "py-2 md:py-3 pr-5 md:pr-0",
-                      "border-b-2 md:border-b-0 md:border-l-2",
-                      "transition-colors duration-250",
-                      isActive
-                        ? "border-[#65220e] text-[#1a1512] font-semibold md:pl-4"
-                        : "border-transparent text-[#9a9080] hover:text-[#3d3929] md:pl-4",
-                    ].join(" ")}
-                    aria-current={isActive ? "location" : undefined}
-                  >
-                    {section.label}
-                  </button>
-                );
-              })}
-            </nav>
-          </aside>
-
-          <article className="flex-1 min-w-0 md:pt-3">
-            <div className="policy-prose">
-              <p>{INTRO.body}</p>
-
-              <section id="why-linen" className="scroll-mt-28">
-                <h2>{WHY_LINEN.heading}</h2>
-                {WHY_LINEN.body.map((p) => <p key={p}>{p}</p>)}
-              </section>
-
-              <section id="the-fabrics" className="scroll-mt-28">
-                <h2>{FABRICS.heading}</h2>
-                <p>{FABRICS.intro}</p>
-                <TermList items={FABRICS.items} />
-                <p>{FABRICS.closing}</p>
-              </section>
-
-              <section id="what-we-stand-for" className="scroll-mt-28">
-                <h2>{VALUES.heading}</h2>
-                <TermList items={VALUES.items} />
-              </section>
-
-              <section id="our-story" className="scroll-mt-28">
-                <h2>{STORY.heading}</h2>
-                {STORY.body.map((p) => <p key={p}>{p}</p>)}
-              </section>
-
-              <section id="why-cogenesis" className="scroll-mt-28">
-                <h2>{NAME.heading}</h2>
-                <p className="font-display text-[1.35rem] md:text-[1.5rem] text-[#261317] leading-snug tracking-[0.02em]">
-                  {NAME.lead}
-                </p>
-                {NAME.body.map((p) => <p key={p}>{p}</p>)}
-              </section>
-
-              <section id="whats-next" className="scroll-mt-28">
-                <h2>{NEXT.heading}</h2>
-                {NEXT.body.map((p) => <p key={p}>{p}</p>)}
-              </section>
+      {/* 2 ── Why linen ────────────────────────────────────────────────── */}
+      <Band id="why-linen" labelledBy="why-linen-h">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-14 lg:gap-20 items-center">
+          <figure className="md:col-span-5 m-0">
+            <div className="aspect-[4/5] md:aspect-auto md:h-[clamp(380px,calc(100svh-64px-10rem-2px),620px)] overflow-hidden bg-[#E9E3D8]">
+              <img
+                src="/images/fabric and care guide.jpg"
+                alt="Undyed linen shirts hanging on wooden hangers"
+                className="w-full h-full object-cover object-top"
+                loading="lazy"
+              />
             </div>
+          </figure>
+          <div className="md:col-span-7">
+            <Heading id="why-linen-h">{WHY_LINEN.heading}</Heading>
+            <Body className="mt-6 max-w-[36rem]">{WHY_LINEN.body}</Body>
+            <blockquote className="mt-8 md:mt-10 pl-6 border-l border-[#1C1917]/25">
+              <p className="font-display italic text-[1.9rem] md:text-[2.4rem] lg:text-[2.7rem] leading-[1.15] text-[#1C1917]">
+                {WHY_LINEN.pull}
+              </p>
+            </blockquote>
+          </div>
+        </div>
+      </Band>
 
-            {/* ── Closing CTAs (outside .policy-prose so link styles don't apply) ── */}
-            <div className="max-w-[72ch] mt-4 flex flex-col sm:flex-row gap-3 sm:gap-4">
-              <Link
-                to="/men/view-all"
-                className="inline-flex items-center justify-center h-[52px] px-8 bg-[#111] text-white font-sans text-[12px] font-semibold uppercase tracking-[0.2em] hover:bg-[#2a2a2a] transition-colors duration-200"
-              >
-                Shop the Collection
-              </Link>
-              <Link
-                to="/women"
-                className="inline-flex items-center justify-center h-[52px] px-8 border border-[#111] text-[#111] font-sans text-[12px] font-semibold uppercase tracking-[0.2em] hover:bg-[#111] hover:text-white transition-colors duration-200"
-              >
-                Join the Waitlist
-              </Link>
-            </div>
-
-            <p className="max-w-[72ch] mt-12 md:mt-16 font-display text-[1.5rem] md:text-[1.9rem] font-medium tracking-[0.02em] text-[#261317] leading-tight">
-              {NEXT.closing}
+      {/* 3 ── The fabrics ──────────────────────────────────────────────── */}
+      <Band id="the-fabrics" labelledBy="fabrics-h" className="bg-[#F1ECE3]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+          <div className="lg:col-span-4">
+            <Heading id="fabrics-h">{FABRICS.heading}</Heading>
+            <Body className="mt-5 max-w-[26rem]">{FABRICS.intro}</Body>
+          </div>
+          <div className="lg:col-span-8">
+            <ol className="grid grid-cols-1 sm:grid-cols-2 border-t border-[#1C1917]/12">
+              {FABRICS.items.map((f, i) => (
+                <li
+                  key={f.name}
+                  className="py-6 md:py-7 border-b border-[#1C1917]/12 sm:odd:pr-8 sm:even:pl-8 sm:even:border-l"
+                >
+                  <span className="font-sans text-[11px] tracking-[0.2em] text-[#1C1917]/45 tabular-nums">{pad(i)}</span>
+                  <h3 className="mt-3 font-display text-[1.45rem] md:text-[1.6rem] leading-tight text-[#1C1917]">
+                    {f.name}
+                  </h3>
+                  <p className="mt-2 font-sans text-[14px] md:text-[15px] leading-relaxed text-[#1C1917]/70">
+                    {f.description}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-8 font-sans text-[14px] md:text-[15px] leading-relaxed text-[#1C1917]/70 max-w-[40rem]">
+              {FABRICS.closing}
             </p>
-          </article>
+          </div>
         </div>
-      </div>
+      </Band>
+
+      {/* 4 ── What we stand for ────────────────────────────────────────── */}
+      <Band id="what-we-stand-for" labelledBy="values-h">
+        <Heading id="values-h">{VALUES.heading}</Heading>
+        <ul className="mt-8 md:mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-10 gap-y-10">
+          {VALUES.items.map((v, i) => (
+            <li key={v.name} className="pt-6 border-t border-[#1C1917]/20">
+              <span className="font-sans text-[11px] tracking-[0.2em] text-[#1C1917]/45 tabular-nums">{pad(i)}</span>
+              <h3 className="mt-4 font-display text-[1.6rem] md:text-[1.75rem] leading-tight text-[#1C1917]">{v.name}</h3>
+              <p className="mt-3 font-sans text-[14px] md:text-[15px] leading-relaxed text-[#1C1917]/70">{v.description}</p>
+            </li>
+          ))}
+        </ul>
+      </Band>
+
+      {/* 5 ── Our story + full-bleed image ─────────────────────────────── */}
+      <section id="our-story" aria-labelledby="story-h" className="border-t border-[#1C1917]/12 scroll-mt-24">
+        <div className="aspect-[4/5] sm:aspect-[16/10] lg:aspect-auto lg:h-[clamp(260px,calc(100svh-64px-17rem),560px)] overflow-hidden bg-[#E9E3D8]">
+          <img
+            src="/images/section5image.jpg"
+            alt="A man in a blush linen shirt against a wooden wall"
+            className="w-full h-full object-cover object-[42%_top] sm:object-top"
+            loading="lazy"
+          />
+        </div>
+        <div className="max-w-[1240px] mx-auto px-6 md:px-12 lg:px-16 py-12 md:py-14 lg:py-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+            <div className="lg:col-span-4">
+              <Heading id="story-h">{STORY.heading}</Heading>
+            </div>
+            <div className="lg:col-span-7 lg:col-start-6 space-y-5">
+              {STORY.body.map((p) => (
+                <Body key={p}>{p}</Body>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 6 ── Why "Cogenesis"? ─────────────────────────────────────────── */}
+      <Band id="why-cogenesis" labelledBy="name-h" className="bg-[#1C1917] border-[#1C1917]">
+        <div className="max-w-[46rem] mx-auto text-center">
+          <p id="name-h" className="font-sans text-[11px] md:text-[12px] font-medium uppercase tracking-[0.24em] text-[#F7F5F0]/60">
+            {NAME.heading}
+          </p>
+          <p className="mt-7 font-display text-[2.4rem] md:text-[3.4rem] lg:text-[3.9rem] leading-[1.05] text-[#F7F5F0]">
+            {NAME.lead}
+          </p>
+          <p className="mt-7 font-sans text-[15px] md:text-[16px] leading-[1.8] text-[#F7F5F0]/75">{NAME.body}</p>
+        </div>
+      </Band>
+
+      {/* 7 ── What's next ──────────────────────────────────────────────── */}
+      <Band id="whats-next" labelledBy="next-h">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16">
+          <div className="lg:col-span-4">
+            <Heading id="next-h">{NEXT.heading}</Heading>
+          </div>
+          <div className="lg:col-span-7 lg:col-start-6">
+            <Body>{NEXT.body}</Body>
+          </div>
+        </div>
+      </Band>
+
+      {/* 8 ── Sign-off ─────────────────────────────────────────────────── */}
+      <section aria-label="Shop COGENESIS" className="border-t border-[#1C1917]/12">
+        <div className="max-w-[1240px] mx-auto px-6 md:px-12 lg:px-16 py-12 md:py-16 lg:py-20 text-center">
+          <img
+            src="/images/Monogram.png"
+            alt="COGENESIS monogram"
+            className="mx-auto h-24 md:h-28 w-auto mix-blend-multiply"
+            loading="lazy"
+          />
+          <p className="mt-6 md:mt-8 font-display text-[2rem] md:text-[2.75rem] leading-tight text-[#1C1917]">
+            {SIGN_OFF}
+          </p>
+          <div className="mt-8 md:mt-10">
+            <Ctas center />
+          </div>
+        </div>
+      </section>
     </main>
   );
 };

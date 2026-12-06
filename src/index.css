@@ -231,13 +231,18 @@ body {
     object-fit: cover;
 }
 
-/* Hero photo: on wide screens the photo is cropped top and bottom. Keep the
-   model's head (about 12% down the photo) in frame with some headroom, and
-   take the crop from the bottom (legs) instead. The zoom-in on load grows
-   from the same point so the head isn't clipped while it animates. */
-.section-hero .media-fill img {
-    object-position: 50% 15%;
-    transform-origin: 50% 15%;
+/* Hero photo (2000x1334). On laptop/desktop screens it is wider than the hero,
+   so it gets cropped top and bottom. Place the top of the model's hair, which
+   is 12% down the photo (= 8vw when the photo spans the full width), a fixed
+   32px below the navbar on every screen, and take the crop from the legs.
+   The second value stops the photo moving up so far that it would leave an
+   empty strip at the bottom; min(0px, …) keeps it from moving down.
+   The zoom-in on load grows from the same point so the head stays put. */
+@media (min-width: 768px) {
+    .section-hero .media-fill img {
+        object-position: 50% min(0px, max(32px - 8vw, 100svh - 64px - 66.7vw));
+        transform-origin: 50% 32px;
+    }
 }
 
 /* Horizontal editorial scroll */
