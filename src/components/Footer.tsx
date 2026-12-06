@@ -261,7 +261,7 @@ const Footer = () => {
 
             {/* Pinterest */}
             <a
-              href="https://www.pinterest.com/cogenesis"
+              href="https://pin.it/1FbkYgTJA"
               target="_blank"
               rel="noopener noreferrer"
               className="w-8 h-8 rounded-full bg-[#65220e] flex items-center justify-center hover:bg-[#5a2a2a] transition-colors duration-300"
@@ -562,7 +562,7 @@ const Footer = () => {
 
                 {/* Pinterest */}
                 <a
-                  href="https://www.pinterest.com/cogenesis"
+                  href="https://pin.it/1FbkYgTJA"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-full bg-[#65220e] flex items-center justify-center hover:bg-[#5a2a2a] transition-colors duration-300"
