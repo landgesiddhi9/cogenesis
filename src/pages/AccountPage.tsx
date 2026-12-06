@@ -1,7 +1,48 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
-import { getSession, clearSession } from "../utils/auth";
-import { logoutFromShopify } from "../utils/shopifyAuth";
+import {
+  clearSession,
+  getSession,
+  getShopifyAccessToken,
+} from "../utils/auth";
+import {
+  fetchShopifyCustomerProfile,
+  logoutFromShopify,
+  type ShopifyCustomerAddress,
+} from "../utils/shopifyAuth";
+
+type AccountSection = "menu" | "details" | "address" | "help";
+
+const addressStorageKey = (email: string) =>
+  `cogenesis_customer_addresses:${email.trim().toLowerCase()}`;
+
+const isCustomerAddress = (value: unknown): value is ShopifyCustomerAddress => {
+  if (!value || typeof value !== "object") return false;
+  return Object.values(value).every(
+    (field) => field === null || field === undefined || typeof field === "string",
+  );
+};
+
+const readSavedAddresses = (key: string): ShopifyCustomerAddress[] => {
+  const saved = localStorage.getItem(key);
+  if (!saved) return [];
+
+  const parsed: unknown = JSON.parse(saved);
+  if (!Array.isArray(parsed) || !parsed.every(isCustomerAddress)) {
+    throw new Error("Saved address data is invalid.");
+  }
+  return parsed;
+};
+
+const formatAddress = (address: ShopifyCustomerAddress) =>
+  [
+    [address.firstName, address.lastName].filter(Boolean).join(" "),
+    address.address1,
+    address.address2,
+    [address.city, address.provinceCode, address.zip].filter(Boolean).join(", "),
+    address.countryCode,
+    address.phone,
+  ].filter(Boolean);
 
 // ── Single menu row ───────────────────────────────────────────────────────────
 const MenuRow = ({
@@ -58,6 +99,72 @@ const MenuRow = ({
 const AccountPage = () => {
   const navigate = useNavigate();
   const session = getSession();
+  const [activeSection, setActiveSection] = useState<AccountSection>("menu");
+  const [addresses, setAddresses] = useState<ShopifyCustomerAddress[]>([]);
+  const [addressLoading, setAddressLoading] = useState(false);
+  const [addressError, setAddressError] = useState<string | null>(null);
+  const hasSession = session !== null;
+  const userEmail = session?.email ?? "";
+
+  const openSection = (section: AccountSection) => {
+    if (section === "address") {
+      setAddressLoading(true);
+      setAddressError(null);
+      setAddresses([]);
+      if (userEmail) {
+        try {
+          setAddresses(readSavedAddresses(addressStorageKey(userEmail)));
+        } catch (error) {
+          setAddressError(
+            error instanceof Error
+              ? error.message
+              : "Unable to read your saved address.",
+          );
+        }
+      }
+    }
+    setActiveSection(section);
+  };
+
+  useEffect(() => {
+    if (!hasSession || activeSection !== "address") return;
+
+    let active = true;
+    const token = getShopifyAccessToken();
+    const cacheKey = userEmail ? addressStorageKey(userEmail) : null;
+
+    Promise.resolve()
+      .then(() => {
+        if (!token) {
+          throw new Error("Your Shopify sign-in has expired. Please sign in again.");
+        }
+        return fetchShopifyCustomerProfile(token, true);
+      })
+      .then((profile) => {
+        if (!active) return;
+        const savedAddresses = profile.addresses?.nodes ?? [];
+        setAddresses(savedAddresses);
+        if (cacheKey) {
+          localStorage.setItem(cacheKey, JSON.stringify(savedAddresses));
+        }
+        setAddressError(null);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setAddressError(
+          error instanceof Error
+            ? error.message
+            : "Unable to sync your saved Shopify addresses.",
+        );
+      })
+      .finally(() => {
+        if (active) setAddressLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [activeSection, hasSession, userEmail]);
 
   // Guard: not logged in → redirect to login drawer
   if (!session) {
@@ -65,8 +172,9 @@ const AccountPage = () => {
   }
 
   // Capitalise first letter of name for display
-  const displayName =
-    session.name.charAt(0).toUpperCase() + session.name.slice(1).toLowerCase();
+  const displayName = (session.name || session.email || "Customer")
+    .trim()
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
   const handleSignOut = () => {
     if (session.provider === "shopify") {
@@ -95,15 +203,15 @@ const AccountPage = () => {
     },
     {
       label: "My Details",
-      action: () => navigate("/launching-soon"),
+      action: () => openSection("details"),
     },
     {
-      label: "My Addresses",
-      action: () => navigate("/launching-soon"),
+      label: "My Address",
+      action: () => openSection("address"),
     },
     {
       label: "Help",
-      action: () => navigate("/launching-soon"),
+      action: () => openSection("help"),
     },
     {
       label: "Wishlist",
@@ -144,19 +252,100 @@ const AccountPage = () => {
         className="mx-auto w-[90%]"
         style={{ maxWidth: "700px" }}
       >
-        {/* Top border */}
-        <div className="border-t border-[#e8e8e8]" />
+        {activeSection === "menu" ? (
+          <>
+            <div className="border-t border-[#e8e8e8]" />
+            {menuItems.map((item) => (
+              <MenuRow
+                key={item.label}
+                label={item.label}
+                onClick={item.action}
+              />
+            ))}
+            <SignOutButton onClick={handleSignOut} />
+          </>
+        ) : (
+          <section>
+            <button
+              type="button"
+              onClick={() => openSection("menu")}
+              className="mb-5 text-[12px] uppercase tracking-[0.12em] text-[#777] hover:text-[#111]"
+            >
+              ← Back to account
+            </button>
+            <h2 className="mb-4 border-b border-[#e8e8e8] pb-4 text-[20px] font-medium text-[#111]">
+              {activeSection === "details"
+                ? "My Details"
+                : activeSection === "address"
+                  ? "My Address"
+                  : "Help"}
+            </h2>
 
-        {menuItems.map((item) => (
-          <MenuRow
-            key={item.label}
-            label={item.label}
-            onClick={item.action}
-          />
-        ))}
+            {activeSection === "details" && (
+              <>
+                {[["Name", session.name.trim()], ["Email", session.email.trim()]]
+                  .filter(([, value]) => value)
+                  .map(([label, value]) => (
+                    <div
+                      key={label}
+                      className="flex justify-between gap-6 border-b border-[#e8e8e8] py-4 text-[14px]"
+                    >
+                      <span className="text-[#777]">{label}</span>
+                      <span className="text-right text-[#111]">{value}</span>
+                    </div>
+                  ))}
+                {!session.name.trim() && !session.email.trim() && (
+                  <p className="py-4 text-[14px] text-[#777]">
+                    No details saved yet
+                  </p>
+                )}
+              </>
+            )}
 
-        {/* ── Sign out ──────────────────────────────────────────────────── */}
-        <SignOutButton onClick={handleSignOut} />
+            {activeSection === "address" && (
+              <>
+                {addressError && (
+                  <p role="alert" className="py-3 text-[13px] text-red-700">
+                    {addressError}
+                  </p>
+                )}
+                {addresses.length > 0 ? (
+                  addresses.map((address, index) => (
+                    <address
+                      key={address.id || index}
+                      className="border-b border-[#e8e8e8] py-4 text-[14px] not-italic leading-6 text-[#444]"
+                    >
+                      {formatAddress(address).map((line, lineIndex) => (
+                        <div key={`${lineIndex}-${line}`}>{line}</div>
+                      ))}
+                    </address>
+                  ))
+                ) : addressLoading ? (
+                  <p className="py-4 text-[14px] text-[#777]">
+                    Loading saved addresses...
+                  </p>
+                ) : !addressError ? (
+                  <p className="py-4 text-[14px] text-[#777]">
+                    No address saved yet
+                  </p>
+                ) : null}
+              </>
+            )}
+
+            {activeSection === "help" && (
+              <>
+                <MenuRow
+                  label="Contact Us"
+                  onClick={() => navigate("/contact")}
+                />
+                <MenuRow
+                  label="Policies & Information"
+                  onClick={() => navigate("/privacy-policy")}
+                />
+              </>
+            )}
+          </section>
+        )}
       </div>
     </main>
   );

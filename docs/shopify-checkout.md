@@ -23,6 +23,18 @@ Shopify Basic and Standard **do not support redirecting customers to a custom
 Thank You page after checkout**. After payment, Shopify shows its own hosted
 order status page.
 
+### Continue Shopping Destination
+
+The **Continue shopping** button on Shopify's hosted Thank You / Order Status
+page is controlled by Shopify Admin, not by this React storefront. In Shopify
+Admin, open **Settings → Checkout** (or the checkout/order-status page editor if
+the setting is presented there) and set its destination to:
+
+`https://www.cogenisis.in`
+
+Save the setting there; this repository cannot change the destination rendered
+on Shopify's hosted page.
+
 ### Order Status URL
 
 The Storefront API provides an `orderUrl` on the `Order` object that can be
