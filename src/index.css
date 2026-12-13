@@ -143,6 +143,8 @@ video {
 
 /* Base styles */
 html {
+    background-color: var(--color-ivory);
+    color: var(--color-charcoal);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
