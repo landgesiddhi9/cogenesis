@@ -14,14 +14,38 @@ interface SortDropdownProps {
 const SortDropdown = ({ options, selectedId, onSelect }: SortDropdownProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [closing, setClosing] = useState(false);
+  const [mobileMaxWidth, setMobileMaxWidth] = useState<number | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined); const dropdownRef = useRef<HTMLDivElement>(null);
   const selectedOption = options.find((opt) => opt.id === selectedId);
+
+  const updateMobileMaxWidth = useCallback(() => {
+    if (!window.matchMedia("(max-width: 767px)").matches) {
+      setMobileMaxWidth(null);
+      return;
+    }
+
+    const viewportWidth = document.documentElement.clientWidth;
+    const dropdownLeft = dropdownRef.current?.getBoundingClientRect().left ?? 0;
+    setMobileMaxWidth(Math.max(0, Math.min(viewportWidth - 32, viewportWidth - dropdownLeft - 16)));
+  }, []);
 
   useEffect(() => {
     return () => {
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    window.addEventListener("resize", updateMobileMaxWidth);
+    const controls = dropdownRef.current?.parentElement?.parentElement;
+    const observer = new ResizeObserver(updateMobileMaxWidth);
+    if (controls) observer.observe(controls);
+    return () => {
+      window.removeEventListener("resize", updateMobileMaxWidth);
+      observer.disconnect();
+    };
+  }, [isOpen, updateMobileMaxWidth]);
 
   const startClose = useCallback(() => {
     if (!isOpen || closing) return;
@@ -49,7 +73,10 @@ const SortDropdown = ({ options, selectedId, onSelect }: SortDropdownProps) => {
       <button
         onClick={() => {
           if (isOpen) startClose();
-          else setIsOpen(true);
+          else {
+            setIsOpen(true);
+            window.requestAnimationFrame(updateMobileMaxWidth);
+          }
         }}
         className="flex items-center gap-2 text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide"
       >
@@ -71,7 +98,7 @@ const SortDropdown = ({ options, selectedId, onSelect }: SortDropdownProps) => {
       {/* Dropdown panel */}
       {(isOpen || closing) && (
         <div
-          className={`absolute top-full right-0 mt-2 w-56 bg-ivory border border-stone/15 rounded-lg shadow-lg overflow-hidden z-40 transition-all ${closing
+          className={`absolute top-full left-0 right-auto md:left-auto md:right-0 mt-2 w-56 max-w-[calc(100vw-32px)] md:max-w-none bg-ivory border border-stone/15 rounded-lg shadow-lg overflow-hidden z-40 transition-all ${closing
             ? "opacity-0 translate-y-[-3px] scale-[0.98] pointer-events-none"
             : "opacity-100 translate-y-0 scale-100"
             }`}
@@ -80,6 +107,7 @@ const SortDropdown = ({ options, selectedId, onSelect }: SortDropdownProps) => {
             transitionTimingFunction: closing
               ? "cubic-bezier(0.19, 1, 0.22, 1)"
               : "cubic-bezier(0.16, 1, 0.3, 1)",
+            maxWidth: mobileMaxWidth === null ? undefined : `${mobileMaxWidth}px`,
           }}
         >
           <div className="py-2">

@@ -195,7 +195,7 @@ const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
                       onClick={() => { navigate(link.to); onClose(); }}
                       className="text-left"
                     >
-                      <span className="font-serif text-[15px] text-[#6B5C53]/80 leading-relaxed" style={{ fontFamily: "'Cormorant Garamond', 'Georgia', serif" }}>
+                      <span className="font-serif text-[16px] text-[#171411] leading-relaxed" style={{ fontFamily: "'Cormorant Garamond', 'Georgia', serif" }}>
                         {link.label}
                       </span>
                     </button>
