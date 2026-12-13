@@ -1,5 +1,6 @@
 import { useInView } from '../hooks/useInView';
 import { brandStoryPanel } from '../data/mockData';
+import { Link } from 'react-router-dom';
 
 const BrandStorySplitSection = () => {
   const { ref, isInView } = useInView({ threshold: 0.1 });
@@ -36,14 +37,18 @@ const BrandStorySplitSection = () => {
           </div>
         </div>
 
-        <div className="flex aspect-[4/5] w-full items-center justify-center overflow-hidden bg-[#5A0F12] p-6 md:aspect-auto md:h-full md:p-10">
+        <Link
+          to="/about"
+          aria-label="Learn about COGENESIS"
+          className="flex aspect-[4/5] w-full cursor-pointer items-center justify-center overflow-hidden bg-[#5A0F12] p-6 md:aspect-auto md:h-full md:p-10"
+        >
           <img
             src={brandStoryPanel.image.src}
             alt={brandStoryPanel.image.alt}
             className="block h-auto max-h-full max-w-full w-auto object-contain"
             loading="lazy"
           />
-        </div>
+        </Link>
       </div>
     </section>
   );

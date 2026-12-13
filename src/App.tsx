@@ -14,6 +14,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import LoadingFallback from "./components/LoadingFallback";
 import { CartToast } from "./components/CartToast";
 import ChatAssistant from "./components/ChatAssistant";
+import ScrollToTop from "./components/ScrollToTop";
 
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
 const LaunchingSoonPage = lazy(() => import("./pages/LaunchingSoonPage"));
@@ -52,6 +53,7 @@ function App() {
 
   return (
     <div className="section-content bg-ivory">
+      <ScrollToTop />
       <Navbar />
 
       <main

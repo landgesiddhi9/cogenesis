@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { fetchShopifyPolicies, type PolicyKey, type ShopifyPolicy } from "../services/policy.service";
 
 // ── Policy navigation config ────────────────────────────────────────────────
@@ -59,7 +59,6 @@ interface PolicyPageProps {
 
 const PolicyPage = ({ policyKey }: PolicyPageProps) => {
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [policies, setPolicies] = useState<Record<PolicyKey, ShopifyPolicy | null>>({
     privacyPolicy: null,
@@ -97,11 +96,6 @@ const PolicyPage = ({ policyKey }: PolicyPageProps) => {
 
   const activePolicy = policies[policyKey]?.body.trim() ? policies[policyKey] : null;
   const activeMeta = POLICY_NAV.find((n) => n.key === policyKey)!;
-
-  // Scroll to top when policyKey changes
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [policyKey, location.pathname]);
 
   return (
     <main className="bg-ivory min-h-[100svh] font-sans">

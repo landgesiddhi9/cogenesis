@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import SearchOverlay from "./SearchOverlay";
@@ -17,7 +17,7 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const NAV_BG_DURATION = 400;
 
 const Navbar = () => {
-  // Images: Monogram.png and Logo.png are in public/images/
+  // Full logo SVG is in public/images/
   // Branding: Monogram (h-15) + Logo (h-32) with 8-10px visible gap + color #5C3432 + trim margins for PNG padding
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -27,7 +27,11 @@ const Navbar = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const locationKeyRef = useRef(location.key);
   const activePath = location.pathname;
+  useLayoutEffect(() => {
+    locationKeyRef.current = location.key;
+  }, [location.key]);
   const closeMenu = () => {
     setMenuOpen(false);
     setActiveCategory("men");
@@ -95,6 +99,7 @@ const Navbar = () => {
     const shouldLock = menuOpen || searchOpen;
     if (!shouldLock) return;
 
+    const lockedLocationKey = location.key;
     const scrollY = window.scrollY;
     document.body.style.position = "fixed";
     document.body.style.top = `-${scrollY}px`;
@@ -108,9 +113,11 @@ const Navbar = () => {
       document.body.style.left = "";
       document.body.style.right = "";
       document.body.style.overflow = "";
-      window.scrollTo(0, scrollY);
+      if (locationKeyRef.current === lockedLocationKey) {
+        window.scrollTo({ top: scrollY, behavior: "instant" });
+      }
     };
-  }, [menuOpen, searchOpen]);
+  }, [location.key, menuOpen, searchOpen]);
 
   // Escape key closes menu
   useEffect(() => {
@@ -172,25 +179,18 @@ const Navbar = () => {
             {/* Spacer to balance flex layout */}
             <div className="md:hidden w-[34px]" />
 
-            {/* Center logo - monogram + wordmark */}
+            {/* Center full logo */}
             <Link
               to="/"
               onClick={closeMenu}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-60 flex items-center gap-0 md:gap-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-charcoal/40 rounded-sm"
+              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-60 flex h-[26px] w-[155px] items-center justify-center focus:outline-none focus-visible:ring-1 focus-visible:ring-charcoal/40 rounded-sm md:h-[58px] md:w-[246px]"
               id="navbar-logo"
             >
               <img
-                src="/images/Monogram.png"
-                alt="Cogenesis Monogram"
-                className="hidden md:block h-[50px] md:h-[58px] w-auto object-contain shrink-0 logo-monogram"
+                src="/images/cogenesis-logo-full.svg"
+                alt="Cogenesis Monogram COGENESIS"
+                className="logo-wordmark h-auto w-[145px] max-w-none object-contain md:w-[220px] md:translate-x-[5px]"
               />
-              <div className="logo-wordmark w-[155px] md:w-[180px] h-[26px] md:h-[30px] overflow-hidden flex-shrink-0 ml-0 md:-ml-5">
-                <img
-                  src="/images/logo.png"
-                  alt="COGENESIS"
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              </div>
             </Link>
 
             {/* Right-side icons — cherry-pick active-state version */}
@@ -399,7 +399,6 @@ const Navbar = () => {
           <MobileMenu
             isOpen={menuOpen}
             onClose={closeMenu}
-            cartCount={cart?.totalQuantity ?? 0}
           />
         </>,
         document.body,

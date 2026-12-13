@@ -323,7 +323,15 @@ const SearchOverlay: React.FC<Props> = ({ isOpen, onClose }) => {
 
           {/* CTA pinned ~18px above bottom */}
           <div className="absolute left-0 right-0 flex justify-center" style={{ bottom: '18px' }}>
-            <button className="px-6 py-2.5 border border-charcoal bg-transparent text-charcoal text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-charcoal hover:text-white transition-colors duration-200">
+            <button
+              type="button"
+              onClick={() => {
+                if (!window.matchMedia("(max-width: 767px)").matches) return;
+                onClose();
+                navigate("/men/view-all");
+              }}
+              className="px-6 py-2.5 border border-charcoal bg-transparent text-charcoal text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-charcoal hover:text-white transition-colors duration-200"
+            >
               View All Products
             </button>
           </div>

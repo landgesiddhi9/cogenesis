@@ -4,7 +4,6 @@ import { Link, useNavigate } from "react-router-dom";
 interface MobileMenuProps {
   isOpen: boolean;
   onClose: () => void;
-  cartCount: number;
 }
 
 interface AccordionSection {
@@ -50,7 +49,7 @@ const CATEGORY_PREVIEW_IMAGES: Record<string, string> = {
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
+const MobileMenu = ({ isOpen, onClose }: MobileMenuProps) => {
   const navigate = useNavigate();
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -127,7 +126,7 @@ const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
       }}
     >
       {/* Top bar */}
-      <div className="flex items-center justify-between px-5 py-4 shrink-0 border-b border-[#E7E2DA]">
+      <div className="relative flex items-center px-5 py-4 shrink-0 border-b border-[#E7E2DA]">
         <button onClick={onClose} className="p-1 -ml-1 text-[#4A2E2A]" aria-label="Close menu">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
             <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
@@ -136,26 +135,16 @@ const MobileMenu = ({ isOpen, onClose, cartCount }: MobileMenuProps) => {
         <Link
           to="/"
           onClick={onClose}
-          className="no-underline"
+          className="absolute left-1/2 -translate-x-1/2 no-underline"
         >
           <div className="logo-wordmark w-[155px] h-[26px] overflow-hidden flex-shrink-0">
             <img
-              src="/images/logo.png"
+              src="/images/cogenesis-logo-full.svg"
               alt="COGENESIS"
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              style={{ width: "100%", height: "100%", objectFit: "contain" }}
             />
           </div>
         </Link>
-        <button onClick={() => { navigate("/cart"); onClose(); }} className="p-1 -mr-1 relative text-[#4A2E2A]" aria-label={`Shopping bag${cartCount > 0 ? `, ${cartCount} items` : ""}`}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-            <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" /><line x1="3" y1="6" x2="21" y2="6" /><path d="M16 10a4 4 0 01-8 0" />
-          </svg>
-          {cartCount > 0 && (
-            <span className="absolute -top-0.5 -right-0.5 bg-[#4A2E2A] text-white text-[8px] font-sans font-semibold w-3.5 h-3.5 rounded-full flex items-center justify-center">
-              {cartCount}
-            </span>
-          )}
-        </button>
       </div>
 
       <div className="h-[44dvh] min-h-[220px] max-h-[360px] shrink-0 bg-transparent px-4 pt-3 pb-2 flex items-center justify-center">
