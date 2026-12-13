@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { Fragment, useState, useRef, useEffect } from "react";
 import { useWishlist } from "../hooks/useWishlist";
 import { getFeaturedProducts } from "../services/product.service";
 import { getWishlistProductsByIds } from "../services/wishlist.service";
@@ -116,8 +116,13 @@ const WishlistPage = () => {
   const scrollStrip = (dir: "left" | "right") => {
     const el = scrollRef.current;
     if (!el) return;
-    const firstCard = el.firstElementChild?.firstElementChild as HTMLElement | null;
-    const step = firstCard ? firstCard.offsetWidth + 1 : 280;
+    const track = el.firstElementChild as HTMLElement | null;
+    if (!track) return;
+    const firstCard = Array.from(track.children).find(
+      (child) => (child as HTMLElement).offsetWidth > 0,
+    ) as HTMLElement | undefined;
+    const gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
+    const step = firstCard ? firstCard.offsetWidth + gap : 280;
     el.scrollBy({ left: dir === "right" ? step : -step, behavior: "smooth" });
   };
 
@@ -217,27 +222,36 @@ const WishlistPage = () => {
          */}
         <div
           ref={scrollRef}
-          className="overflow-x-auto"
+          className="popular-products-rail overflow-x-auto overflow-y-hidden md:overflow-y-auto scroll-smooth md:scroll-auto -mx-10 md:mx-0 pl-6 md:pl-0 snap-x snap-mandatory md:snap-none scroll-pl-6 md:scroll-pl-0 pb-4 md:pb-0"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          <div className="flex gap-[1px]">
+          <div className="flex gap-0 md:gap-[1px]">
             {popularProducts.map((p) => (
-              <div
-                key={p.id}
-                className="
-                  flex-none
-                  w-[calc(50vw-2.8rem)]
-                  sm:w-[calc(33.333vw-2.2rem)]
-                  lg:w-[calc(20vw-1.7rem)]
-                  scroll-snap-align-start
-                "
-              >
-                <ProductCard
-                  product={p}
-                  wishlisted={isWishlisted(p.id)}
-                  onWishlistToggle={toggle}
-                />
-              </div>
+              <Fragment key={p.id}>
+                <div className="flex-none w-[calc(100vw-40px)] snap-start md:hidden">
+                  <ProductCard
+                    product={p}
+                    wishlisted={isWishlisted(p.id)}
+                    onWishlistToggle={toggle}
+                    showImageControls={false}
+                  />
+                </div>
+                <div
+                  className="
+                    hidden md:block flex-none
+                    w-[calc(50vw-2.8rem)]
+                    sm:w-[calc(33.333vw-2.2rem)]
+                    lg:w-[calc(20vw-1.7rem)]
+                    scroll-snap-align-start
+                  "
+                >
+                  <ProductCard
+                    product={p}
+                    wishlisted={isWishlisted(p.id)}
+                    onWishlistToggle={toggle}
+                  />
+                </div>
+              </Fragment>
             ))}
           </div>
         </div>

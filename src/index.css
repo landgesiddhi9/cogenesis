@@ -256,6 +256,10 @@ body {
 }
 
 @media (max-width: 767px) {
+    .popular-products-rail::-webkit-scrollbar {
+        display: none;
+    }
+
     .scroll-strip {
         scroll-padding: 0 20px;
     }
@@ -1060,6 +1064,20 @@ html::-webkit-scrollbar {
 }
 
 @media (max-width: 767px) {
+    html {
+        overscroll-behavior-y: none;
+    }
+
+    .homepage-hero {
+        height: calc(100lvh - 68px);
+        min-height: calc(100lvh - 68px);
+    }
+
+    /* 56px bottom nav + the existing 24px CTA gap, including the safe area. */
+    .homepage-hero .homepage-hero__cta {
+        bottom: calc(100lvh - 100svh + 56px + 24px + env(safe-area-inset-bottom, 0px));
+    }
+
     .section-hero,
     .section-hero .media-fill,
     .section-hero .media-fill img {
@@ -1212,7 +1230,7 @@ html::-webkit-scrollbar {
 }
 
 .footer-dropdown-font .footer-copyright {
-    font-size: 13.5px;
+    font-size: 14px;
 }
 
 @media (min-width: 768px) {

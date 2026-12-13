@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import allPaymentIcons from "../assets/payments/all in one.png";
 
 type NewsletterState =
@@ -12,23 +12,9 @@ type NewsletterState =
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const Footer = () => {
-  const location = useLocation();
   const [email, setEmail] = useState("");
   const [newsletterState, setNewsletterState] =
     useState<NewsletterState>("idle");
-
-  useEffect(() => {
-    if (location.hash !== "#footer-newsletter") return;
-
-    const frame = window.requestAnimationFrame(() => {
-      const target = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-footer-newsletter]"),
-      ).find((element) => element.getClientRects().length > 0);
-      target?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [location.hash, location.pathname]);
 
   useEffect(() => {
     if (newsletterState === "success") {
@@ -127,7 +113,7 @@ const Footer = () => {
               value={email}
               onChange={(e) => handleEmailChange(e.target.value)}
               placeholder="Email address"
-              className="flex-1 bg-transparent font-sans text-[12px] text-[#3d3929] placeholder:text-[#a09882] py-2 outline-none"
+              className="flex-1 bg-transparent font-sans text-[14px] text-[#3d3929] placeholder:text-[#5c5347] py-2 outline-none"
               id="footer-newsletter-email-mobile"
             />
             <input
@@ -146,14 +132,14 @@ const Footer = () => {
               Subscribe
             </button>
           </form>
-          <p className="mt-2 mb-5 font-sans text-[10px] leading-4 text-[#7a7260]">
+          <p className="mt-2 mb-5 font-sans text-[14px] leading-5 text-[#5c5347]">
             By subscribing you agree to receive marketing emails.
             <span className="block mt-[3px]">Unsubscribe anytime.</span>
           </p>
           <p
             aria-live="polite"
             aria-atomic="true"
-            className="font-sans text-[10px] leading-4 text-[#7a7260]"
+            className="font-sans text-[14px] leading-5 text-[#5c5347]"
           >
             {newsletterMessage}
           </p>
@@ -292,34 +278,26 @@ const Footer = () => {
           <div className="flex justify-center mb-1.5">
             <img src={allPaymentIcons} alt="Accepted payment methods" className="h-[27px] w-auto" />
           </div>
-          <p className="footer-copyright font-sans text-[10px] tracking-[0.15em] uppercase text-[#a09882] text-center">
+          <p className="footer-copyright font-sans text-[14px] tracking-[0.15em] uppercase text-[#5c5347] text-center">
             &copy; {new Date().getFullYear()} Cogenesis. All rights reserved.
           </p>
         </div>
       </div>
 
-      {/* ── Desktop footer (unchanged) ── */}
+      {/* ── Desktop footer ── */}
       <div className="hidden md:block">
         {/* Main footer content — reduced vertical padding ~18% */}
         <div className="max-w-[1400px] mx-auto px-6 md:px-12 lg:px-16 py-10 md:py-16">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-6">
             {/* Left — Logo + Description + Newsletter */}
             <div className="md:col-span-4 lg:col-span-4" style={{ marginLeft: '-0.5cm' }}>
-              {/* Logo — monogram + wordmark lockup (same as header) */}
-              <div className="flex items-center gap-4 mb-7" id="footer-logo">
+              {/* Full logo lockup */}
+              <div className="mb-7 flex h-[70px] items-center" id="footer-logo">
                 <img
-                  src="/images/Monogram.png"
-                  alt="Cogenesis Monogram"
-                  className="h-[70px] w-auto object-contain shrink-0 logo-monogram"
-                  style={{ marginLeft: '-0.5cm' }}
+                  src="/images/cogenesis-logo-full.svg"
+                  alt="Cogenesis Monogram COGENESIS"
+                  className="ml-[3px] h-auto w-[261px] shrink-0 object-contain logo-wordmark"
                 />
-                <div className="logo-wordmark" style={{ width: 216, height: 35, overflow: 'hidden', flexShrink: 0, marginLeft: '-1cm' }}>
-                  <img
-                    src="/images/logo.png"
-                    alt="COGENESIS"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                </div>
               </div>
               {/* Description — tighter to logo (mb-1.5 above), then large gap to newsletter */}
               <p className="font-sans text-[15px] text-[#7a7260] leading-[1.75] max-w-[420px] mb-14" style={{ marginTop: '-0.5cm' }}>
@@ -351,7 +329,7 @@ const Footer = () => {
                       value={email}
                       onChange={(e) => handleEmailChange(e.target.value)}
                       placeholder="Email address"
-                      className="flex-1 bg-transparent font-sans text-[13px] text-[#3d3929] placeholder:text-[#a09882] py-2.5 pr-3 outline-none"
+                      className="flex-1 bg-transparent font-sans text-[14px] text-[#3d3929] placeholder:text-[#5c5347] py-2.5 pr-3 outline-none"
                       id="footer-email-input"
                     />
                     <input
@@ -371,14 +349,14 @@ const Footer = () => {
                       Subscribe
                     </button>
                   </form>
-                  <p className="mt-2 font-sans text-[10px] leading-4 text-[#7a7260]">
+                  <p className="mt-2 font-sans text-[14px] leading-5 text-[#5c5347]">
                     By subscribing you agree to receive marketing emails.
                     <span className="block mt-[3px]">Unsubscribe anytime.</span>
                   </p>
                   <p
                     aria-live="polite"
                     aria-atomic="true"
-                    className="mt-1 font-sans text-[10px] leading-4 text-[#7a7260]"
+                    className="mt-1 font-sans text-[14px] leading-5 text-[#5c5347]"
                   >
                     {newsletterMessage}
                   </p>
@@ -598,7 +576,7 @@ const Footer = () => {
             <div className="flex items-center justify-center mb-3">
               <img src={allPaymentIcons} alt="Accepted payment methods" className="h-8 w-auto" />
             </div>
-            <p className="footer-copyright font-sans text-[11px] tracking-[0.15em] uppercase text-[#a09882] text-center">
+            <p className="footer-copyright font-sans text-[14px] tracking-[0.15em] uppercase text-[#5c5347] text-center">
               &copy; {new Date().getFullYear()} Cogenesis. All rights reserved.
             </p>
           </div>

@@ -231,7 +231,15 @@ const SearchPage = () => {
 
         {/* CTA */}
         <div className="flex justify-center mt-0 md:mt-3">
-          <button className="px-6 py-2.5 border border-charcoal bg-transparent text-charcoal text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-charcoal hover:text-white transition-colors duration-200">
+          <button
+            type="button"
+            onClick={() => {
+              if (window.matchMedia("(max-width: 767px)").matches) {
+                navigate("/men/view-all");
+              }
+            }}
+            className="px-6 py-2.5 border border-charcoal bg-transparent text-charcoal text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-charcoal hover:text-white transition-colors duration-200"
+          >
             View All Products
           </button>
         </div>

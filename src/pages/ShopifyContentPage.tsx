@@ -50,10 +50,6 @@ const ShopifyContentPage = ({ handle, subtitle }: ShopifyContentPageProps) => {
     return () => { cancelled = true; };
   }, [handle]);
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [handle]);
-
   const hasBody = Boolean(page?.body?.trim());
 
   return (

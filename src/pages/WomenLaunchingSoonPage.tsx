@@ -19,7 +19,7 @@ const WomenLaunchingSoonPage = () => {
         }`}
       >
         {/* Left — Text content */}
-        <div className="flex items-center justify-center px-8 md:px-12 lg:px-16 xl:px-20 py-16 md:py-0">
+        <div className="flex items-center justify-center px-8 md:px-12 lg:px-16 xl:px-20 pt-[71px] pb-16 md:py-0">
           <div className="w-full max-w-[440px]">
             <p className="font-sans text-[11px] md:text-[12px] uppercase tracking-[0.25em] text-[#4A3128]/50 mb-4 md:mb-5">
               Women's Collection
