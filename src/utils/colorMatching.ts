@@ -161,8 +161,25 @@ export function prioritizeProductsByColorQuery(
     .map((product, index) => ({
       product,
       index,
-      rank: getProductColorMatchRank(product, [colorTerm]) ?? 2,
+      rank: getSearchColorRank(product, colorTerm),
     }))
     .sort((a, b) => a.rank - b.rank || a.index - b.index)
     .map(({ product }) => product);
+}
+
+function getSearchColorRank(product: ShopifyProduct, colorTerm: string): 0 | 1 | 2 | 3 {
+  const selectedColors = [colorTerm];
+  const titleRank = getColorMatchRank(product.title, selectedColors);
+  const productRank = getProductColorMatchRank(product, selectedColors);
+  const variantRank = product.variants.reduce<0 | 1 | null>((best, variant) => {
+    const rank = getVariantColorMatchRank(variant, selectedColors);
+    if (rank === 0) return 0;
+    if (rank === 1 && best === null) return 1;
+    return best;
+  }, null);
+
+  if (titleRank === 0) return 0;
+  if (productRank === 0 || variantRank === 0) return 1;
+  if (titleRank === 1 || productRank === 1 || variantRank === 1) return 2;
+  return 3;
 }
