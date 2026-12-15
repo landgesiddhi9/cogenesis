@@ -1,9 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { searchProducts } from '../services/search.service';
 import { getFeaturedProducts } from '../services/product.service';
 import type { ShopifyProduct } from '../types';
 import ProductCard from '../components/ProductCard';
+import {
+  getColorQueryTerm,
+  getPreferredColorVariant,
+  prioritizeProductsByColorQuery,
+} from '../utils/colorMatching';
 
 const hiddenScrollbarStyle: CSSProperties = { scrollbarWidth: 'none' };
 
@@ -107,6 +112,11 @@ const SearchPage = () => {
   };
 
   const hasText = query.trim().length > 0;
+  const orderedResults = useMemo(
+    () => prioritizeProductsByColorQuery(results, query),
+    [results, query],
+  );
+  const colorQuery = getColorQueryTerm(query);
 
   const onRailWheel = (e: React.WheelEvent<HTMLDivElement>) => {
     if (!railRef.current) return;
@@ -181,7 +191,7 @@ const SearchPage = () => {
         {/* Heading */}
         <div className="mt-6">
           <h2 className="font-serif text-[13px] uppercase tracking-[0.3em] font-semibold text-stone">
-            {showNoResults ? 'No results found' : showError ? 'Search error' : loading ? 'Searching...' : showInitial ? 'May interest you' : `Results (${results.length})`}
+            {showNoResults ? 'No results found' : showError ? 'Search error' : loading ? 'Searching...' : showInitial ? 'May interest you' : `Results (${orderedResults.length})`}
           </h2>
         </div>
 
@@ -215,13 +225,20 @@ const SearchPage = () => {
                   }
                 }
               `}</style>
-              {results.map((p: ShopifyProduct) => (
+              {orderedResults.map((p: ShopifyProduct) => (
                 <div
                   key={p.id}
                   className="flex-shrink-0 product-card-wrapper snap-start"
                   style={{ width: 'clamp(255px, 16vw, 345px)' }}
                 >
-                  <ProductCard product={p} showImageControls={false} />
+                  <ProductCard
+                    product={p}
+                    preferredVariant={
+                      colorQuery ? getPreferredColorVariant(p, [colorQuery]) : undefined
+                    }
+                    preferredColors={colorQuery ? [colorQuery] : undefined}
+                    showImageControls={false}
+                  />
                 </div>
               ))}
             </div>

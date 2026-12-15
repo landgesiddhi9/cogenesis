@@ -179,8 +179,8 @@ const FilterPanel = ({ isOpen, onClose, options, applied, onApply }: FilterPanel
                       className="flex flex-col items-center gap-2 group"
                     >
                       <div
-                        className={`w-8 h-8 rounded-full border-2 transition-all ${selected
-                          ? "border-warm-brown ring-2 ring-warm-brown/30"
+                        className={`w-8 h-8 rounded-full border transition-colors ${selected
+                          ? "border-[#431C1C]"
                           : "border-stone/20 group-hover:border-stone/40"
                           }`}
                         style={{ backgroundColor: color.hex }}

@@ -23,6 +23,7 @@ export interface ShopifyCustomerProfile {
   } | null;
   email?: string | null;
   displayName?: string | null;
+  defaultAddress?: { id: string } | null;
   addresses?: {
     nodes: ShopifyCustomerAddress[];
   } | null;
@@ -42,11 +43,37 @@ export interface ShopifyCustomerAddress {
   address1?: string | null;
   address2?: string | null;
   city?: string | null;
+  province?: string | null;
+  zoneCode?: string | null;
   provinceCode?: string | null;
   countryCode?: string | null;
   country?: string | null;
   zip?: string | null;
+  phoneNumber?: string | null;
   phone?: string | null;
+}
+
+export interface ShopifyCustomerAddressInput {
+  firstName?: string;
+  lastName?: string;
+  company?: string;
+  address1?: string;
+  address2?: string;
+  city?: string;
+  zoneCode?: string;
+  countryCode?: string;
+  zip?: string;
+  phoneNumber?: string;
+}
+
+interface CustomerAddressUserError {
+  field?: string[] | null;
+  message: string;
+}
+
+interface CustomerAddressMutationResult {
+  customerAddress: ShopifyCustomerAddress | null;
+  userErrors: CustomerAddressUserError[];
 }
 
 export interface ShopifyTokenResponse {
@@ -328,7 +355,7 @@ export async function fetchShopifyCustomerProfile(
   const configuration = await discoverCustomerAccountApi();
   const addressesQuery = includeAddresses
     ? `
-        addresses(first: 10) {
+        addresses(first: 100) {
           nodes {
             id
             firstName
@@ -337,12 +364,16 @@ export async function fetchShopifyCustomerProfile(
             address2
             city
             company
-            provinceCode
+            province
+            zoneCode
             countryCode
             country
             zip
-            phone
+            phoneNumber
           }
+        }
+        defaultAddress {
+          id
         }
         orders(first: 10, sortKey: PROCESSED_AT, reverse: true) {
           nodes {
@@ -353,11 +384,12 @@ export async function fetchShopifyCustomerProfile(
               address2
               city
               company
-              provinceCode
+              province
+              zoneCode
               countryCode
               country
               zip
-              phone
+              phoneNumber
             }
             billingAddress {
               firstName
@@ -366,11 +398,12 @@ export async function fetchShopifyCustomerProfile(
               address2
               city
               company
-              provinceCode
+              province
+              zoneCode
               countryCode
               country
               zip
-              phone
+              phoneNumber
             }
           }
         }
@@ -427,6 +460,303 @@ export async function fetchShopifyCustomerProfile(
   }
   return payload.data.customer;
 }
+
+const CUSTOMER_ADDRESS_FIELDS = `
+  id
+  firstName
+  lastName
+  company
+  address1
+  address2
+  city
+  province
+  zoneCode
+  countryCode
+  country
+  zip
+  phoneNumber
+`;
+
+const CUSTOMER_ADDRESS_CREATE_MUTATION = `
+  mutation CustomerAddressCreate(
+    $address: CustomerAddressInput!
+    $defaultAddress: Boolean
+  ) {
+    customerAddressCreate(address: $address, defaultAddress: $defaultAddress) {
+      customerAddress {
+        ${CUSTOMER_ADDRESS_FIELDS}
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
+const CUSTOMER_ADDRESS_UPDATE_MUTATION = `
+  mutation CustomerAddressUpdate(
+    $addressId: ID!
+    $address: CustomerAddressInput
+    $defaultAddress: Boolean
+  ) {
+    customerAddressUpdate(
+      addressId: $addressId
+      address: $address
+      defaultAddress: $defaultAddress
+    ) {
+      customerAddress {
+        ${CUSTOMER_ADDRESS_FIELDS}
+      }
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
+const CUSTOMER_ADDRESS_DELETE_MUTATION = `
+  mutation CustomerAddressDelete($addressId: ID!) {
+    customerAddressDelete(addressId: $addressId) {
+      deletedAddressId
+      userErrors {
+        field
+        message
+      }
+    }
+  }
+`;
+
+interface CustomerApiPayload<T> {
+  data?: T;
+  errors?: Array<{ message: string }>;
+}
+
+const customerApiMutation = async <T>(
+  accessToken: string,
+  query: string,
+  variables: Record<string, unknown>,
+): Promise<T> => {
+  const { graphql_api: endpoint } = await discoverCustomerAccountApi();
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: {
+      Authorization: accessToken,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  const text = await response.text();
+
+  if (!response.ok || !text.trim()) {
+    throw new Error(
+      `Unable to update your Shopify addresses (HTTP ${response.status}).`,
+    );
+  }
+
+  let payload: CustomerApiPayload<T>;
+  try {
+    payload = JSON.parse(text) as CustomerApiPayload<T>;
+  } catch {
+    throw new Error("Shopify returned an invalid address response.");
+  }
+  if (payload.errors?.length) {
+    throw new Error(payload.errors.map((error) => error.message).join("; "));
+  }
+  if (!payload.data) {
+    throw new Error("Shopify did not return an address update result.");
+  }
+  return payload.data;
+};
+
+const throwAddressUserErrors = (errors: CustomerAddressUserError[]) => {
+  if (errors.length > 0) {
+    throw new Error(errors.map((error) => error.message).join("; "));
+  }
+};
+
+export async function createShopifyCustomerAddress(
+  accessToken: string,
+  address: ShopifyCustomerAddressInput,
+  defaultAddress = false,
+): Promise<ShopifyCustomerAddress> {
+  const data = await customerApiMutation<{
+    customerAddressCreate: CustomerAddressMutationResult;
+  }>(accessToken, CUSTOMER_ADDRESS_CREATE_MUTATION, {
+    address,
+    defaultAddress,
+  });
+  const result = data.customerAddressCreate;
+  throwAddressUserErrors(result.userErrors);
+  if (!result.customerAddress) {
+    throw new Error("Shopify did not save the new address.");
+  }
+  return result.customerAddress;
+}
+
+export async function updateShopifyCustomerAddress(
+  accessToken: string,
+  addressId: string,
+  address?: ShopifyCustomerAddressInput,
+  defaultAddress?: boolean,
+): Promise<ShopifyCustomerAddress> {
+  const data = await customerApiMutation<{
+    customerAddressUpdate: CustomerAddressMutationResult;
+  }>(accessToken, CUSTOMER_ADDRESS_UPDATE_MUTATION, {
+    addressId,
+    address,
+    defaultAddress,
+  });
+  const result = data.customerAddressUpdate;
+  throwAddressUserErrors(result.userErrors);
+  if (!result.customerAddress) {
+    throw new Error("Shopify did not update the address.");
+  }
+  return result.customerAddress;
+}
+
+export async function deleteShopifyCustomerAddress(
+  accessToken: string,
+  addressId: string,
+): Promise<void> {
+  const data = await customerApiMutation<{
+    customerAddressDelete: {
+      deletedAddressId: string | null;
+      userErrors: CustomerAddressUserError[];
+    };
+  }>(accessToken, CUSTOMER_ADDRESS_DELETE_MUTATION, { addressId });
+  const result = data.customerAddressDelete;
+  throwAddressUserErrors(result.userErrors);
+  if (result.deletedAddressId !== addressId) {
+    throw new Error("Shopify did not remove the address.");
+  }
+}
+
+export const getShopifyAddressKey = (address: ShopifyCustomerAddress) =>
+  [
+    address.firstName,
+    address.lastName,
+    address.address1,
+    address.address2,
+    address.city,
+    address.zoneCode || address.provinceCode || address.province,
+    address.countryCode || address.country,
+    address.zip,
+  ]
+    .map((part) => part?.trim().toLowerCase() ?? "")
+    .join("|");
+
+interface ShopifyCustomerAddressSyncResult {
+  addresses: ShopifyCustomerAddress[];
+  defaultAddressId: string | null;
+  errors: string[];
+}
+
+let customerAddressSyncRequest: {
+  accessToken: string;
+  promise: Promise<ShopifyCustomerAddressSyncResult>;
+} | null = null;
+
+const toShopifyCustomerAddressInput = (
+  address: ShopifyCustomerAddress,
+): ShopifyCustomerAddressInput => {
+  const input: ShopifyCustomerAddressInput = {};
+  const fields: Array<keyof ShopifyCustomerAddressInput> = [
+    "firstName",
+    "lastName",
+    "company",
+    "address1",
+    "address2",
+    "city",
+    "countryCode",
+    "zip",
+    "phoneNumber",
+  ];
+
+  for (const field of fields) {
+    const value = address[field];
+    if (typeof value === "string" && value.trim()) {
+      input[field] = value.trim();
+    }
+  }
+  const zoneCode = address.zoneCode || address.provinceCode || address.province;
+  if (zoneCode?.trim()) input.zoneCode = zoneCode.trim();
+  return input;
+};
+
+export async function syncShopifyCustomerAddresses(
+  accessToken: string,
+): Promise<ShopifyCustomerAddressSyncResult> {
+  if (customerAddressSyncRequest?.accessToken === accessToken) {
+    return customerAddressSyncRequest.promise;
+  }
+
+  const promise = loadAndSyncShopifyCustomerAddresses(accessToken);
+  customerAddressSyncRequest = { accessToken, promise };
+  try {
+    return await promise;
+  } finally {
+    if (customerAddressSyncRequest?.promise === promise) {
+      customerAddressSyncRequest = null;
+    }
+  }
+}
+
+const loadAndSyncShopifyCustomerAddresses = async (
+  accessToken: string,
+): Promise<ShopifyCustomerAddressSyncResult> => {
+  const profile = await fetchShopifyCustomerProfile(accessToken, true);
+  const addresses = [...(profile.addresses?.nodes ?? [])];
+  const knownAddressKeys = new Set(addresses.map(getShopifyAddressKey));
+  const errors: string[] = [];
+  const checkoutAddresses =
+    profile.orders?.nodes
+      .map((order) => order.shippingAddress)
+      .filter(
+        (address): address is ShopifyCustomerAddress =>
+          address !== null && address !== undefined,
+      ) ?? [];
+
+  for (const address of checkoutAddresses) {
+    const key = getShopifyAddressKey(address);
+    if (
+      ![address.address1, address.address2, address.city, address.zip].some(
+        (part) => part?.trim(),
+      ) ||
+      knownAddressKeys.has(key)
+    ) {
+      continue;
+    }
+
+    try {
+      const savedAddress = await createShopifyCustomerAddress(
+        accessToken,
+        toShopifyCustomerAddressInput(address),
+        addresses.length === 0,
+      );
+      addresses.push(savedAddress);
+      knownAddressKeys.add(getShopifyAddressKey(savedAddress));
+    } catch (error) {
+      addresses.push(address);
+      knownAddressKeys.add(key);
+      errors.push(
+        error instanceof Error
+          ? error.message
+          : "A checkout address could not be saved to your account.",
+      );
+    }
+  }
+
+  return {
+    addresses,
+    defaultAddressId:
+      profile.defaultAddress?.id ??
+      addresses.find((address) => address.id)?.id ??
+      null,
+    errors,
+  };
+};
 
 export async function handleShopifyOAuthCallback(
   search: string,

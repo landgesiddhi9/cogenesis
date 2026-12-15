@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { setSession, setShopifySessionTokens } from "../utils/auth";
+import { readPendingDirectCheckout } from "../utils/directCheckout";
 import { handleShopifyOAuthCallback } from "../utils/shopifyAuth";
 
 const AccountAuthorizePage = () => {
@@ -31,7 +32,13 @@ const AccountAuthorizePage = () => {
           email,
           provider: "shopify",
         });
-        navigate("/account", { replace: true });
+        const pendingCheckout = readPendingDirectCheckout();
+        navigate(
+          pendingCheckout
+            ? `/products/${encodeURIComponent(pendingCheckout.productHandle)}?resumeCheckout=1`
+            : "/account",
+          { replace: true },
+        );
       })
       .catch((callbackError: unknown) => {
         setError(

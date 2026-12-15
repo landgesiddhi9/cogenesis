@@ -314,7 +314,7 @@ const ProductInfo = ({
             letterSpacing: "0.08em",
           }}
         >
-          {buyingNow ? "Redirecting..." : "Buy Now"}
+          {buyingNow ? "Preparing checkout..." : "Buy Now"}
         </button>
       </div>
       {/* Wishlist Button */}

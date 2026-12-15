@@ -7,6 +7,7 @@ import { shopifyImageUrl } from "../utils/shopifyImage";
 import { resolveProductVariant, getProductSizes } from "../utils/variant";
 import type { ShopifyCartLine, ShopifyProduct } from "../types";
 import ProductCard from "../components/ProductCard";
+import { markCheckoutAddressSyncPending } from "../utils/checkoutAddressSync";
 
 // ── Size selector panel for "May Interest You" strip ───────────────────────────
 const SizeSelector = ({ product }: { product: ShopifyProduct }) => {
@@ -432,6 +433,7 @@ const CartPage = () => {
                       onClick={() => {
                         if (!cart?.checkoutUrl) return;
                         setCheckoutLoading(true);
+                        markCheckoutAddressSyncPending();
                         window.location.href = cart.checkoutUrl;
                       }}
                       className="w-full h-[52px] bg-[#111] text-white font-sans text-[12px] font-semibold uppercase tracking-[0.2em] hover:bg-[#2a2a2a] transition-colors duration-200 mt-6 disabled:opacity-50 disabled:cursor-not-allowed"

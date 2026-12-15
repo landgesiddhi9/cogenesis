@@ -4,7 +4,9 @@ import { useWishlist } from "../hooks/useWishlist";
 import SalePrice from "./SalePrice";
 import ProductImageCarousel from "./ProductImageCarousel";
 import { getBestCompareAtPrice } from "../utils/price";
-import type { ShopifyProduct } from "../types";
+import { getPreferredColorImage } from "../utils/colorMatching";
+import type { ShopifyProduct, ShopifyProductVariant } from "../types";
+import { isColorOptionName } from "../utils/variant";
 
 interface ProductCardProps {
   product: ShopifyProduct;
@@ -22,6 +24,8 @@ interface ProductCardProps {
   imageBg?: string;
   hoverScale?: string;
   showImageControls?: boolean;
+  preferredVariant?: ShopifyProductVariant;
+  preferredColors?: string[];
 }
 
 const ProductCard = ({
@@ -37,6 +41,8 @@ const ProductCard = ({
   imageBg = "bg-stone/5",
   hoverScale = "",
   showImageControls = true,
+  preferredVariant,
+  preferredColors = [],
 }: ProductCardProps) => {
   const navigate = useNavigate();
   const { ref, isInView } = useInView({ threshold: 0.1 });
@@ -60,6 +66,11 @@ const ProductCard = ({
         .find((tag) => ["cotton", "linen", "linen-blend"].includes(tag))
         ?.toUpperCase()
     : undefined;
+  const preferredColor = preferredVariant?.selectedOptions?.find((option) =>
+    isColorOptionName(option.name),
+  )?.value;
+  const preferredImage = getPreferredColorImage(product, preferredColors, preferredVariant);
+  const cardImages = preferredImage ? [preferredImage, ...product.images] : product.images;
 
   return (
     <div
@@ -76,7 +87,8 @@ const ProductCard = ({
     >
       <div className={`${aspectRatio} overflow-hidden ${imageBg} relative group/image product-gallery-frame`}>
         <ProductImageCarousel
-          images={product.images}
+          key={preferredVariant?.id ?? product.id}
+          images={cardImages}
           fallbackImage={product.featuredImage}
           fallbackAlt={product.title}
           imageClassName="object-cover object-top"
@@ -115,6 +127,12 @@ const ProductCard = ({
           {product.title}
         </h3>
 
+        {preferredColor && (
+          <p className="text-left md:text-center text-[10px] md:text-[12px] text-charcoal/60 mb-[3px] font-sans">
+            {preferredColor}
+          </p>
+        )}
+
         {fabric && (
           <p className="text-left md:text-center text-[9px] md:text-[13px] tracking-wide text-charcoal/50 md:text-warm-brown/70 mb-[3px] font-sans">
             {fabric}
@@ -122,8 +140,12 @@ const ProductCard = ({
         )}
 
         <SalePrice
-          price={product.priceRange.minVariantPrice.amount}
-          compareAtPrice={getBestCompareAtPrice(product)}
+          price={preferredVariant?.price.amount ?? product.priceRange.minVariantPrice.amount}
+          compareAtPrice={
+            preferredVariant
+              ? preferredVariant.compareAtPrice?.amount
+              : getBestCompareAtPrice(product)
+          }
           className="text-left md:text-center"
         />
 

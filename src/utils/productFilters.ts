@@ -1,5 +1,10 @@
 import type { ShopifyProduct, ShopifyProductVariant } from "../types";
 import { getColorHex } from "./color";
+import {
+  getPreferredColorVariant,
+  getProductColorMatchRank,
+  getVariantColorMatchRank,
+} from "./colorMatching";
 import { isColorOptionName } from "./variant";
 
 /**
@@ -27,6 +32,11 @@ export interface FilterOptions {
   materials: string[];
   colors: { name: string; hex: string }[];
   priceBounds: [number, number];
+}
+
+export interface ProductFilterResult {
+  product: ShopifyProduct;
+  preferredVariant?: ShopifyProductVariant;
 }
 
 const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "2XL", "3XL"];
@@ -104,36 +114,45 @@ export function getFilterOptions(products: ShopifyProduct[]): FilterOptions {
 
 /**
  * Keeps products matching every chosen group (size AND colour AND material AND
- * price); within a group any chosen value matches. Size and colour must be on
- * the same in-stock variant, so "M + Black" only shows shirts you can buy in M Black.
+ * price); within a group any chosen value matches. When a product has color
+ * variants, its selected shade must be present on a variant that also meets
+ * the size and price constraints.
  */
 export function applyProductFilters(
   products: ShopifyProduct[],
   filters: ProductFilterState,
 ): ShopifyProduct[] {
+  return getProductFilterResults(products, filters).map(({ product }) => product);
+}
+
+export function getProductFilterResults(
+  products: ShopifyProduct[],
+  filters: ProductFilterState,
+): ProductFilterResult[] {
   const sizes = filters.sizes.map(norm);
-  const colors = filters.colors.map(norm);
+  const colors = filters.colors;
   const materials = filters.materials;
   const price = filters.price;
 
-  if (!sizes.length && !colors.length && !materials.length && !price) return products;
+  if (!sizes.length && !colors.length && !materials.length && !price) {
+    return products.map((product) => ({ product }));
+  }
 
-  return products.filter((p) => {
+  const results: Array<ProductFilterResult & { colorRank: number }> = [];
+
+  for (const p of products) {
     if (materials.length) {
       const m = getProductMaterial(p);
-      if (!m || !materials.includes(m)) return false;
+      if (!m || !materials.includes(m)) continue;
     }
 
+    let matchingVariants = p.variants;
     if (sizes.length || colors.length || price) {
-      const match = p.variants.some((v) => {
+      matchingVariants = p.variants.filter((v) => {
         if (sizes.length) {
           if (!v.availableForSale) return false;
           const s = optionValue(v, isSizeOption);
           if (!s || !sizes.includes(norm(s))) return false;
-        }
-        if (colors.length) {
-          const c = optionValue(v, isColorOptionName);
-          if (!c || !colors.includes(norm(c))) return false;
         }
         if (price) {
           const amount = variantPrice(v);
@@ -141,11 +160,39 @@ export function applyProductFilters(
         }
         return true;
       });
-      if (!match) return false;
+      if (!matchingVariants.length) continue;
     }
 
-    return true;
-  });
+    if (!colors.length) {
+      results.push({ product: p, colorRank: 0 });
+      continue;
+    }
+
+    const hasColorVariants = p.variants.some((variant) =>
+      variant.selectedOptions?.some((option) => isColorOptionName(option.name)),
+    );
+    const variantRank = matchingVariants.reduce<0 | 1 | null>((best, variant) => {
+      const rank = getVariantColorMatchRank(variant, colors);
+      if (rank === 0) return 0;
+      if (rank === 1) return best === 0 ? 0 : 1;
+      return best;
+    }, null);
+    const colorRank = hasColorVariants
+      ? variantRank
+      : getProductColorMatchRank(p, colors);
+
+    if (colorRank === null) continue;
+    results.push({
+      product: p,
+      preferredVariant: getPreferredColorVariant(p, colors, matchingVariants),
+      colorRank,
+    });
+  }
+
+  return results
+    .map((result, index) => ({ ...result, index }))
+    .sort((a, b) => a.colorRank - b.colorRank || a.index - b.index)
+    .map(({ product, preferredVariant }) => ({ product, preferredVariant }));
 }
 
 export function countActiveFilters(filters: ProductFilterState): number {
