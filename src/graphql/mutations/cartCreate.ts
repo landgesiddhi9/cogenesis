@@ -40,6 +40,7 @@ export interface CartCreateVariables {
           zip?: string;
           phone?: string;
         };
+        oneTimeUse?: boolean;
       }>;
     };
   };
