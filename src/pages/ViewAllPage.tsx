@@ -11,8 +11,8 @@ import type { ShopifyProduct, ShopifyCollection } from "../types";
 import type { ShopifyProductSortKeys } from "../graphql/queries/getProductsByCollection";
 import {
   EMPTY_FILTERS,
-  applyProductFilters,
   countActiveFilters,
+  getProductFilterResults,
   getFilterOptions,
   type ProductFilterState,
 } from "../utils/productFilters";
@@ -157,7 +157,7 @@ const CollectionsPage = () => {
   }, [activeTab, fetchProductsForTab]);
 
   const products = useMemo(
-    () => applyProductFilters(getSortedFilteredProducts(baseProducts, sortBy), otherFilters),
+    () => getProductFilterResults(getSortedFilteredProducts(baseProducts, sortBy), otherFilters),
     [baseProducts, sortBy, otherFilters],
   );
   const filterOptions = useMemo(() => getFilterOptions(baseProducts), [baseProducts]);
@@ -235,8 +235,15 @@ const CollectionsPage = () => {
           </div>
         ) : (
           <div className={`grid ${gridCols} ${gapClass}`}>
-            {products.map((product, index) => (
-              <ProductCard animate key={product.id} product={product} index={index} />
+            {products.map(({ product, preferredVariant }, index) => (
+              <ProductCard
+                animate
+                key={product.id}
+                product={product}
+                preferredVariant={preferredVariant}
+                preferredColors={otherFilters.colors}
+                index={index}
+              />
             ))}
           </div>
         )}

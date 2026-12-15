@@ -26,12 +26,7 @@ import {
 } from "../graphql/queries/getCart";
 import type { ShopifyCart, ShopifyCartLine } from "../types";
 
-export interface CartCreateInput {
-  lines?: Array<{
-    merchandiseId: string;
-    quantity?: number;
-  }>;
-}
+export type CartCreateInput = NonNullable<CartCreateVariables["input"]>;
 
 /** True when Shopify reports that the cart itself no longer exists (expired or checked out). */
 function isMissingCartError(userErrors?: Array<{ message: string; field?: string[] }>): boolean {

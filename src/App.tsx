@@ -15,6 +15,7 @@ import LoadingFallback from "./components/LoadingFallback";
 import { CartToast } from "./components/CartToast";
 import ChatAssistant from "./components/ChatAssistant";
 import ScrollToTop from "./components/ScrollToTop";
+import CheckoutAddressSync from "./components/CheckoutAddressSync";
 
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
 const LaunchingSoonPage = lazy(() => import("./pages/LaunchingSoonPage"));
@@ -31,6 +32,7 @@ const AccountPage = lazy(() => import("./pages/AccountPage"));
 const SearchPage = lazy(() => import("./pages/SearchPage"));
 const PurchasesPage = lazy(() => import("./pages/PurchasesPage"));
 const ReturnsPage = lazy(() => import("./pages/ReturnsPage"));
+const RefundsPage = lazy(() => import("./pages/RefundsPage"));
 const PolicyPage = lazy(() => import("./pages/PolicyPage"));
 const ContactUsPage = lazy(() => import("./pages/ContactUsPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
@@ -54,6 +56,7 @@ function App() {
   return (
     <div className="section-content bg-ivory">
       <ScrollToTop />
+      <CheckoutAddressSync />
       <Navbar />
 
       <main
@@ -129,6 +132,7 @@ function App() {
 
           {/* Returns */}
           <Route path="/returns" element={<ReturnsPage />} />
+          <Route path="/refunds" element={<RefundsPage />} />
 
           {/* Policies */}
           <Route path="/privacy-policy" element={<PolicyPage policyKey="privacyPolicy" />} />

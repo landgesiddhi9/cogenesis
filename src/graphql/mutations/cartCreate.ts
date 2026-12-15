@@ -24,6 +24,24 @@ export interface CartCreateVariables {
       merchandiseId: string;
       quantity?: number;
     }>;
+    buyerIdentity?: {
+      email?: string;
+      phone?: string;
+      countryCode?: string;
+      deliveryAddressPreferences?: Array<{
+        deliveryAddress: {
+          firstName?: string;
+          lastName?: string;
+          address1?: string;
+          address2?: string;
+          city?: string;
+          province?: string;
+          country?: string;
+          zip?: string;
+          phone?: string;
+        };
+      }>;
+    };
   };
 }
 

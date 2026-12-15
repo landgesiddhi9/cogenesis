@@ -9,13 +9,21 @@ import FilterPanel from "../components/FilterPanel";
 import SalePrice from "../components/SalePrice";
 import ProductImageCarousel from "../components/ProductImageCarousel";
 import { getBestCompareAtPrice } from "../utils/price";
+import {
+  getColorMatchRank,
+  getPreferredColorImage,
+} from "../utils/colorMatching";
 import { toTitleCase } from "../utils/text";
-import type { ShopifyProduct, ShopifyCollection } from "../types";
+import type {
+  ShopifyProduct,
+  ShopifyProductVariant,
+  ShopifyCollection,
+} from "../types";
 import type { ShopifyProductSortKeys } from "../graphql/queries/getProductsByCollection";
 import {
   EMPTY_FILTERS,
-  applyProductFilters,
   countActiveFilters,
+  getProductFilterResults,
   getFilterOptions,
   type ProductFilterState,
 } from "../utils/productFilters";
@@ -60,10 +68,14 @@ const CollectionProductCard = ({
   product,
   index,
   rawProduct,
+  preferredVariant,
+  preferredColors,
 }: {
   product: ShopifyProduct;
   index: number;
   rawProduct: unknown;
+  preferredVariant?: ShopifyProductVariant;
+  preferredColors: string[];
 }) => {
   const navigate = useNavigate();
   const { ref, isInView } = useInView({ threshold: 0.1 });
@@ -89,6 +101,26 @@ const CollectionProductCard = ({
 
   // Get color swatches
   const colors = getColorSwatches(product.tags);
+  const selectedFilterSwatch = preferredColors.length
+    ? colors
+        .map((color, index) => ({
+          index,
+          rank: getColorMatchRank(color.name, preferredColors),
+        }))
+        .filter(
+          (entry): entry is { index: number; rank: 0 | 1 } =>
+            entry.rank !== null,
+        )
+        .sort((a, b) => a.rank - b.rank)[0]?.index
+    : undefined;
+  const displayedColorIndex = selectedFilterSwatch ?? selectedColorIndex;
+  const preferredColor = preferredVariant?.selectedOptions?.find((option) =>
+    option.name.toLowerCase() === "color" ||
+    option.name.toLowerCase() === "colour" ||
+    option.name.toLowerCase() === "shade",
+  )?.value;
+  const preferredImage = getPreferredColorImage(product, preferredColors, preferredVariant);
+  const cardImages = preferredImage ? [preferredImage, ...product.images] : product.images;
 
 
   return (
@@ -107,7 +139,8 @@ const CollectionProductCard = ({
       >
         {/* Base image */}
         <ProductImageCarousel
-          images={product.images}
+          key={preferredVariant?.id ?? product.id}
+          images={cardImages}
           fallbackImage={product.featuredImage}
           fallbackAlt={product.title}
           imageClassName="object-cover object-center"
@@ -149,8 +182,12 @@ const CollectionProductCard = ({
 
       {/* Price */}
       <SalePrice
-        price={product.priceRange.minVariantPrice.amount}
-        compareAtPrice={getBestCompareAtPrice(product)}
+        price={preferredVariant?.price.amount ?? product.priceRange.minVariantPrice.amount}
+        compareAtPrice={
+          preferredVariant
+            ? preferredVariant.compareAtPrice?.amount
+            : getBestCompareAtPrice(product)
+        }
         className="text-left md:text-center mt-3"
       />
 
@@ -160,6 +197,12 @@ const CollectionProductCard = ({
         <h3 className="text-left md:text-center font-medium text-[11px] md:text-[12px] tracking-wide text-charcoal/50 md:text-charcoal mb-[3px] font-sans">
           {product.title}
         </h3>
+
+        {preferredColor && (
+          <p className="text-left md:text-center text-[10px] md:text-[12px] text-charcoal/60 mb-[3px] font-sans">
+            {preferredColor}
+          </p>
+        )}
 
         {/* Fabric */}
         {fabric && (
@@ -174,7 +217,7 @@ const CollectionProductCard = ({
             {colors.slice(0, 5).map((color, idx) => (
               <button
                 key={color.name}
-                className={`w-4 h-4 rounded-full border transition-all duration-200 hover:scale-110 ${selectedColorIndex === idx
+                className={`w-4 h-4 rounded-full border transition-all duration-200 hover:scale-110 ${displayedColorIndex === idx
                   ? "border-charcoal/60 ring-1 ring-charcoal/30"
                   : "border-stone/30 hover:border-charcoal/40"
                   }`}
@@ -309,7 +352,7 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
   const allProducts = useMemo(() => collection?.products ?? [], [collection]);
   const filterOptions = useMemo(() => getFilterOptions(allProducts), [allProducts]);
   const visibleProducts = useMemo(
-    () => applyProductFilters(allProducts, activeFilters),
+    () => getProductFilterResults(allProducts, activeFilters),
     [allProducts, activeFilters],
   );
   const activeFilterCount = countActiveFilters(activeFilters);
@@ -406,12 +449,14 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
           </div>
         ) : (
           <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-2 md:gap-8">
-            {visibleProducts.map((product, index) => (
+            {visibleProducts.map(({ product, preferredVariant }, index) => (
               <CollectionProductCard
                 key={product.id}
                 product={product}
                 index={index}
                 rawProduct={rawProductsByHandle[product.handle] ?? null}
+                preferredVariant={preferredVariant}
+                preferredColors={activeFilters.colors}
               />
             ))}
           </div>
