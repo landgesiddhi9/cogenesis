@@ -30,10 +30,28 @@ page is controlled by Shopify Admin, not by this React storefront. In Shopify
 Admin, open **Settings → Checkout** (or the checkout/order-status page editor if
 the setting is presented there) and set its destination to:
 
-`https://www.cogenisis.in`
+`https://www.cogenesis.in`
 
 Save the setting there; this repository cannot change the destination rendered
 on Shopify's hosted page.
+
+## Known limitation
+
+The storefront redirects to Shopify's `cart.checkoutUrl`; the Storefront API
+cart code has no return or continue-shopping URL to override. Shopify controls
+the **Continue shopping** and **Buy again** destinations on its hosted Thank
+you / Order status pages.
+
+In Shopify Admin, check:
+
+- **Settings → Checkout → Thank you and order status pages**: inspect the
+  **Continue shopping** destination and set it to `https://www.cogenesis.in`
+  if the setting is available.
+- **Settings → Customer accounts → Headless**: confirm the connected
+  storefront URL is `https://www.cogenesis.in`, so **Buy again** uses the
+  headless storefront.
+- **Settings → Domains**: confirm `www.cogenesis.in` is the primary domain and
+  `cogenesis.in` redirects to it.
 
 ### Order Status URL
 

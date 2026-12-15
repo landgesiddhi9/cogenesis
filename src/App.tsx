@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { Routes, Route, Navigate, useLocation, useParams } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
@@ -16,6 +16,7 @@ import { CartToast } from "./components/CartToast";
 import ChatAssistant from "./components/ChatAssistant";
 import ScrollToTop from "./components/ScrollToTop";
 import CheckoutAddressSync from "./components/CheckoutAddressSync";
+import { saveLoginReturnTo } from "./utils/loginReturnTo";
 
 const CollectionPage = lazy(() => import("./pages/CollectionPage"));
 const LaunchingSoonPage = lazy(() => import("./pages/LaunchingSoonPage"));
@@ -51,7 +52,22 @@ const ProductRouteWrapper = () => {
 
 function App() {
   const location = useLocation();
+  const currentPath = `${location.pathname}${location.search}${location.hash}`;
+  const previousPathRef = useRef(currentPath);
   const isLoginPage = location.pathname === "/login";
+
+  useEffect(() => {
+    if (location.pathname === "/login") {
+      saveLoginReturnTo(
+        previousPathRef.current === "/login" ? null : previousPathRef.current,
+      );
+      return;
+    }
+
+    if (location.pathname !== "/account/authorize") {
+      previousPathRef.current = currentPath;
+    }
+  }, [currentPath, location.pathname]);
 
   return (
     <div className="section-content bg-ivory">

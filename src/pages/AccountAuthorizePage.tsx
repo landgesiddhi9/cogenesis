@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { setSession, setShopifySessionTokens } from "../utils/auth";
 import { readPendingDirectCheckout } from "../utils/directCheckout";
 import { handleShopifyOAuthCallback } from "../utils/shopifyAuth";
+import { consumeLoginReturnTo } from "../utils/loginReturnTo";
 
 const AccountAuthorizePage = () => {
   const navigate = useNavigate();
@@ -33,10 +34,11 @@ const AccountAuthorizePage = () => {
           provider: "shopify",
         });
         const pendingCheckout = readPendingDirectCheckout();
+        const returnTo = consumeLoginReturnTo();
         navigate(
           pendingCheckout
             ? `/products/${encodeURIComponent(pendingCheckout.productHandle)}?resumeCheckout=1`
-            : "/account",
+            : returnTo ?? "/",
           { replace: true },
         );
       })
