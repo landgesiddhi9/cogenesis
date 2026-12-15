@@ -1,6 +1,7 @@
 import type { ShopifyProduct, ShopifyProductVariant } from "../types";
 import { getColorHex } from "./color";
 import {
+  getColorMatchRank,
   getPreferredColorVariant,
   getProductColorMatchRank,
   getVariantColorMatchRank,
@@ -138,7 +139,9 @@ export function getProductFilterResults(
     return products.map((product) => ({ product }));
   }
 
-  const results: Array<ProductFilterResult & { colorRank: number }> = [];
+  const results: Array<
+    ProductFilterResult & { colorRank: number; titleColorRank: number }
+  > = [];
 
   for (const p of products) {
     if (materials.length) {
@@ -164,7 +167,7 @@ export function getProductFilterResults(
     }
 
     if (!colors.length) {
-      results.push({ product: p, colorRank: 0 });
+      results.push({ product: p, colorRank: 0, titleColorRank: 0 });
       continue;
     }
 
@@ -186,12 +189,18 @@ export function getProductFilterResults(
       product: p,
       preferredVariant: getPreferredColorVariant(p, colors, matchingVariants),
       colorRank,
+      titleColorRank: getColorMatchRank(p.title, colors) === 0 ? 0 : 1,
     });
   }
 
   return results
     .map((result, index) => ({ ...result, index }))
-    .sort((a, b) => a.colorRank - b.colorRank || a.index - b.index)
+    .sort(
+      (a, b) =>
+        a.titleColorRank - b.titleColorRank ||
+        a.colorRank - b.colorRank ||
+        a.index - b.index,
+    )
     .map(({ product, preferredVariant }) => ({ product, preferredVariant }));
 }
 
