@@ -40,7 +40,7 @@ const ArrowBtn = ({
   <button
     type="button"
     onClick={onClick}
-    className="text-[#111] hover:opacity-35 transition-opacity duration-150"
+    className="p-2 -m-2 text-[#111] hover:opacity-35 transition-opacity duration-150"
     aria-label={dir === "left" ? "Scroll left" : "Scroll right"}
   >
     <svg
@@ -128,7 +128,7 @@ const WishlistPage = () => {
 
   if (loading) {
     return (
-      <main className="bg-ivory min-h-[100svh] pb-24 flex flex-col">
+      <div className="bg-ivory min-h-[100svh] pb-24 flex flex-col">
         <div className="h-14 md:h-16" />
         <header className="px-10 md:px-16 pt-6 md:pt-8 pb-8">
           <h1 className="font-serif text-[13px] font-semibold uppercase tracking-[0.22em] text-[#111]">
@@ -140,12 +140,12 @@ const WishlistPage = () => {
             Loading your favorites...
           </p>
         </section>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="bg-ivory min-h-[100svh] pb-24">
+    <div className="bg-ivory min-h-[100svh] pb-24">
       {/* Fixed navbar offset */}
       <div className="h-14 md:h-16" />
 
@@ -256,7 +256,7 @@ const WishlistPage = () => {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 };
 

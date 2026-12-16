@@ -326,7 +326,6 @@ const SearchOverlay: React.FC<Props> = ({ isOpen, onClose }) => {
             <button
               type="button"
               onClick={() => {
-                if (!window.matchMedia("(max-width: 767px)").matches) return;
                 onClose();
                 navigate("/men/view-all");
               }}

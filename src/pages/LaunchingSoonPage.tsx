@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 const LaunchingSoonPage = () => {
   const navigate = useNavigate();
   return (
-    <main className="bg-ivory min-h-[100svh] flex flex-col">
+    <div className="bg-ivory min-h-[100svh] flex flex-col">
       {/* Main content - centered */}
       <div className="flex-1 flex items-center justify-center px-4 md:px-8 pb-20">
         <div className="text-center max-w-2xl">
@@ -52,7 +52,7 @@ const LaunchingSoonPage = () => {
           </button>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

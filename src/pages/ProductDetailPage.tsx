@@ -149,6 +149,10 @@ const ProductDetailPage = ({ productHandle }: ProductDetailPageProps) => {
   const activeHandle = productHandle || routeHandle || "";
 
   const [product, setProduct] = useState<ShopifyProduct | null>(null);
+
+  useEffect(() => {
+    if (product) document.title = `${product.title} | COGENESIS`;
+  }, [product]);
   const [catalog, setCatalog] = useState<ShopifyProduct[]>([]);
   const [activeVariant, setActiveVariant] = useState<ShopifyProductVariant | null>(null);
   const [loading, setLoading] = useState(true);

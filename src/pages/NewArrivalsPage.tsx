@@ -46,14 +46,14 @@ const SizeSelector = ({ product }: { product: ShopifyProduct }) => {
             <p className="text-center font-sans text-[9px] uppercase tracking-[0.2em] text-[#999] mb-2.5">
               Select size
             </p>
-            <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5">
+            <div className="flex flex-wrap justify-center gap-x-2 gap-y-1.5">
               {sizes.map((s) => (
                 <button
                   key={s}
                   type="button"
                   disabled={addingSize === s}
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAdd(s); }}
-                  className="font-sans text-[11px] uppercase tracking-[0.1em] text-[#444] hover:text-[#111] hover:font-semibold transition-all duration-100 py-0.5 disabled:opacity-50"
+                  className="font-sans text-[11px] uppercase tracking-[0.1em] text-[#444] hover:text-[#111] hover:font-semibold transition-all duration-100 min-w-6 min-h-6 px-1 disabled:opacity-50"
                 >
                   {addingSize === s ? "..." : s}
                 </button>
@@ -100,7 +100,7 @@ const NewArrivalsPage = () => {
   }, []);
 
   return (
-    <main className="bg-ivory min-h-[100svh] pb-24">
+    <div className="bg-ivory min-h-[100svh] pb-24">
       <div className="h-14 md:h-16" />
 
       {/* ── Page header ──────────────────────────────────────────────── */}
@@ -140,7 +140,7 @@ const NewArrivalsPage = () => {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 };
 

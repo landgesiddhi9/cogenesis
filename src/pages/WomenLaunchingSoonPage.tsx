@@ -12,7 +12,7 @@ const WomenLaunchingSoonPage = () => {
   }, []);
 
   return (
-    <main className="bg-ivory">
+    <div className="bg-ivory">
       <div
         className={`grid min-h-[100svh] grid-cols-1 md:h-[100svh] md:min-h-0 md:grid-cols-[40%_60%] md:grid-rows-[minmax(0,1fr)] w-full transition-all duration-700 ease-out ${
           loaded ? "opacity-100" : "opacity-0"
@@ -84,7 +84,7 @@ const WomenLaunchingSoonPage = () => {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

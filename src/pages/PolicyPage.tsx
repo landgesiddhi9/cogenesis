@@ -98,7 +98,7 @@ const PolicyPage = ({ policyKey }: PolicyPageProps) => {
   const activeMeta = POLICY_NAV.find((n) => n.key === policyKey)!;
 
   return (
-    <main className="bg-ivory min-h-[100svh] font-sans">
+    <div className="bg-ivory min-h-[100svh] font-sans">
       {/* ── Page Header ─────────────────────────────────────────────────── */}
       <header className="border-b border-[#ddd5c8]/70 bg-ivory">
         <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-20 py-4 md:py-6">
@@ -201,7 +201,7 @@ const PolicyPage = ({ policyKey }: PolicyPageProps) => {
           </div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

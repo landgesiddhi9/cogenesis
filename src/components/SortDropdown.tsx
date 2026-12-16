@@ -63,8 +63,16 @@ const SortDropdown = ({ options, selectedId, onSelect }: SortDropdownProps) => {
       }
     };
 
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") startClose();
+    };
+
     document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
   }, [startClose]);
 
   return (
@@ -78,7 +86,7 @@ const SortDropdown = ({ options, selectedId, onSelect }: SortDropdownProps) => {
             window.requestAnimationFrame(updateMobileMaxWidth);
           }
         }}
-        className="flex items-center gap-2 text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide"
+        className="flex items-center gap-2 py-2 -my-2 text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide"
       >
         <span className="hidden md:inline">{selectedOption?.label}</span>
         <svg

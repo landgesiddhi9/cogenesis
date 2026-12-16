@@ -815,7 +815,7 @@ const AccountPage = () => {
   ];
 
   return (
-    <main
+    <div
       className="bg-ivory min-h-[100svh]"
       style={{ fontFamily: "inherit" }}
     >
@@ -1420,7 +1420,7 @@ const AccountPage = () => {
           </section>
         )}
       </div>
-    </main>
+    </div>
   );
 };
 

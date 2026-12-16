@@ -241,6 +241,10 @@ const CollectionProductCard = ({
 
 const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
   const [collection, setCollection] = useState<ShopifyCollection | null>(null);
+
+  useEffect(() => {
+    if (collection) document.title = `${collection.title} | COGENESIS`;
+  }, [collection]);
   const [rawProductsByHandle, setRawProductsByHandle] = useState<
     Record<string, unknown>
   >({});
@@ -359,19 +363,19 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
 
   if (loading) {
     return (
-      <main className="bg-ivory min-h-[100svh]">
+      <div className="bg-ivory min-h-[100svh]">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-20 flex items-center justify-center">
           <p className="text-center text-lg text-charcoal font-sans">
             Loading collection...
           </p>
         </div>
-      </main>
+      </div>
     );
   }
 
   if (error || !collection || !collection.products.length) {
     return (
-      <main className="bg-ivory min-h-[100svh]">
+      <div className="bg-ivory min-h-[100svh]">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-20">
           <h1 className="text-center text-2xl text-charcoal font-sans">
             {error ? "Error loading collection" : "Collection not found"}
@@ -382,14 +386,14 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
             </p>
           )}
         </div>
-      </main>
+      </div>
     );
   }
 
   const collectionTitle = collection.title;
 
   return (
-    <main className="bg-ivory">
+    <div className="bg-ivory">
       {/* Collection header - refined */}
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
         {/* Title with serif typography */}
@@ -418,7 +422,7 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
           <div className="flex items-center gap-6 md:gap-8">
             <button
               onClick={() => setIsFilterOpen(true)}
-              className="text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide font-sans"
+              className="py-2 -my-2 text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide font-sans"
             >
               Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
             </button>
@@ -472,7 +476,7 @@ const CollectionPage = ({ collectionHandle }: CollectionPageProps) => {
         applied={activeFilters}
         onApply={setActiveFilters}
       />
-    </main>
+    </div>
   );
 };
 

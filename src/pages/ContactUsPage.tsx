@@ -7,7 +7,7 @@ const CONTACT_SECTIONS = [
 ];
 
 const ContactUsPage = () => (
-  <main className="bg-ivory min-h-[100svh] font-sans">
+  <div className="bg-ivory min-h-[100svh] font-sans">
     <header className="border-b border-[#ddd5c8]/70 bg-ivory">
       <div className="max-w-[1200px] mx-auto px-6 md:px-12 lg:px-20 py-4 md:py-6">
         <h1 className="font-display text-[2rem] md:text-[2.75rem] lg:text-[3.25rem] font-medium leading-[1.1] tracking-[0.02em] text-[#261317] mb-2 md:mb-3">
@@ -95,7 +95,7 @@ const ContactUsPage = () => (
         </article>
       </div>
     </div>
-  </main>
+  </div>
 );
 
 export default ContactUsPage;

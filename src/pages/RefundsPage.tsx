@@ -97,7 +97,7 @@ const RefundsPage = () => {
   }, [retry, isShopify]);
 
   return (
-    <main className="min-h-[100svh] bg-ivory pb-16">
+    <div className="min-h-[100svh] bg-ivory pb-16">
       <div className="h-14 md:h-16" />
 
       <header className="px-6 pb-6 pt-8 md:px-10 md:pb-6 md:pt-10">
@@ -162,7 +162,7 @@ const RefundsPage = () => {
           </Link>
         </section>
       )}
-    </main>
+    </div>
   );
 };
 

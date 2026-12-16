@@ -207,6 +207,16 @@ export default function ChatAssistant() {
     };
   }, [open]);
 
+  // Escape closes the panel.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   useEffect(() => {
     if (open) scrollToBottom();
   }, [open, messages, isTyping]);
@@ -303,7 +313,7 @@ export default function ChatAssistant() {
             onClick={() => setOpen(true)}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
-            className="fixed bottom-[calc(61px+env(safe-area-inset-bottom,0px))] right-6 md:bottom-6 z-[115] grid h-11 w-11 cursor-pointer select-none place-items-center rounded-full bg-[#FAF8F5] text-[#3A342F] transition-colors duration-200 ease-in-out hover:bg-[#F2EEE8] active:bg-[#ECE6DF]"
+            className="fixed bottom-[calc(61px+env(safe-area-inset-bottom,0px))] right-6 md:bottom-6 z-30 grid h-11 w-11 cursor-pointer select-none place-items-center rounded-full bg-[#FAF8F5] text-[#3A342F] transition-colors duration-200 ease-in-out hover:bg-[#F2EEE8] active:bg-[#ECE6DF]"
           >
             <FiMessageSquare className="h-[18px] w-[18px]" strokeWidth={1.5} />
           </motion.button>

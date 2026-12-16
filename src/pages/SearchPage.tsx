@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { searchProducts } from '../services/search.service';
 import { getFeaturedProducts } from '../services/product.service';
 import type { ShopifyProduct } from '../types';
@@ -12,8 +12,17 @@ import {
 
 const hiddenScrollbarStyle: CSSProperties = { scrollbarWidth: 'none' };
 
+// Same height as the product rail (3:4 image plus title and price), so the
+// page does not jump when results replace the loading or empty message.
+const railPlaceholderClass =
+  'flex items-center justify-center min-h-[calc((100vw-40px)*4/3+75px)] md:min-h-[calc(clamp(255px,16vw,345px)*4/3+121px)]';
+
 const SearchPage = () => {
-  const [query, setQuery] = useState('');
+  const [searchParams, setSearchParams] = useSearchParams();
+  // Start from ?q= so a search can be linked to or reloaded.
+  const [query, setQuery] = useState(() => searchParams.get('q') ?? '');
+  const queryRef = useRef(query);
+  const featuredRef = useRef<ShopifyProduct[]>([]);
   const [results, setResults] = useState<ShopifyProduct[]>([]);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -38,6 +47,9 @@ const SearchPage = () => {
     getFeaturedProducts(7, { signal: controller.signal })
       .then(({ products }) => {
         if (requestId !== featuredRequestIdRef.current) return;
+        featuredRef.current = products;
+        // A search typed (or read from ?q=) before this arrived wins.
+        if (queryRef.current.trim()) return;
         setResults(products);
       })
       .catch((err) => {
@@ -53,6 +65,10 @@ const SearchPage = () => {
       controller.abort();
     };
   }, []);
+
+  useEffect(() => {
+    queryRef.current = query;
+  }, [query]);
 
   // Focus input on mount
   useEffect(() => {
@@ -106,9 +122,20 @@ const SearchPage = () => {
   const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = event.target.value;
     if (value.trim() === '') {
+      // Back to the suggestions; drop any search still in flight.
       setSearched(false);
+      setLoading(false);
+      setError(null);
+      setResults(featuredRef.current);
     }
     setQuery(value);
+    setSearchParams(value.trim() ? { q: value } : {}, { replace: true });
+  };
+
+  // Enter closes the on-screen keyboard; results already update as you type.
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    inputRef.current?.blur();
   };
 
   const hasText = query.trim().length > 0;
@@ -131,11 +158,11 @@ const SearchPage = () => {
   const showError = hasText && error;
 
   return (
-    <main className="bg-ivory min-h-0 md:min-h-[100svh] pt-20 md:pt-24 pb-4 md:pb-16">
+    <div className="bg-ivory min-h-0 md:min-h-[100svh] pt-20 md:pt-24 pb-4 md:pb-16">
       <div className="max-w-[1400px] mx-auto px-6 md:px-10 flex flex-col font-serif">
         {/* Search bar */}
         <div className="flex items-center justify-between pt-[0.3cm]">
-          <div className="w-[25vw] min-w-[240px]">
+          <form className="w-[25vw] min-w-[240px]" role="search" onSubmit={handleSubmit}>
             <label className="relative block pb-1 text-stone/70">
               <input
                 ref={inputRef}
@@ -170,7 +197,7 @@ const SearchPage = () => {
                 }`}
               />
             </label>
-          </div>
+          </form>
           <button
             onClick={() => navigate('/')}
             className="ml-auto px-2 py-2 text-stone/60 hover:text-stone transition-colors duration-200"
@@ -198,15 +225,15 @@ const SearchPage = () => {
         {/* Product rail or empty/error state */}
         <div className="mt-6">
           {initialLoading || loading ? (
-            <div className="flex items-center justify-center py-20">
+            <div className={railPlaceholderClass}>
               <p className="text-stone/60 text-sm tracking-wide">Loading...</p>
             </div>
           ) : showNoResults ? (
-            <div className="flex items-center justify-center py-20">
+            <div className={railPlaceholderClass}>
               <p className="text-stone/60 text-sm tracking-wide">No products match your search. Try a different term.</p>
             </div>
           ) : showError ? (
-            <div className="flex items-center justify-center py-20">
+            <div className={railPlaceholderClass}>
               <p className="text-stone/60 text-sm tracking-wide">Something went wrong. Please try again.</p>
             </div>
           ) : (
@@ -250,18 +277,14 @@ const SearchPage = () => {
         <div className="flex justify-center mt-0 md:mt-3">
           <button
             type="button"
-            onClick={() => {
-              if (window.matchMedia("(max-width: 767px)").matches) {
-                navigate("/men/view-all");
-              }
-            }}
+            onClick={() => navigate("/men/view-all")}
             className="px-6 py-2.5 border border-charcoal bg-transparent text-charcoal text-[11px] font-semibold uppercase tracking-[0.12em] hover:bg-charcoal hover:text-white transition-colors duration-200"
           >
             View All Products
           </button>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

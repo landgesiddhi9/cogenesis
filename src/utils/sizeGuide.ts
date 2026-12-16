@@ -2,6 +2,7 @@ import {
   SIZE_GUIDE_CHARTS as RAW_CHARTS,
   resolveChartKeyForProduct as rawResolveChartKey,
   recommendSizeFromGuide as rawRecommendSize,
+  getBodyGuideRange as rawGetBodyGuideRange,
 } from "../../server/size-guide.js";
 import type { ShopifyProduct } from "../types";
 
@@ -106,4 +107,17 @@ export function recommendSizeFromGuide(
     arg: SizeRecommendationInput,
   ) => SizeRecommendationResult;
   return fn(input);
+}
+
+/** Body-measurement range the chart covers (garment range minus ease). */
+export function getBodyGuideRange(
+  chartKey: SizeChartKey,
+  key: "shoulder" | "chest" | "waist" | "hip",
+  unit: MeasurementUnit,
+): { min: number; max: number } {
+  return (rawGetBodyGuideRange as (
+    k: SizeChartKey,
+    m: string,
+    u: MeasurementUnit,
+  ) => { min: number; max: number })(chartKey, key, unit);
 }

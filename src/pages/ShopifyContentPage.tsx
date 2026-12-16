@@ -53,7 +53,7 @@ const ShopifyContentPage = ({ handle, subtitle }: ShopifyContentPageProps) => {
   const hasBody = Boolean(page?.body?.trim());
 
   return (
-    <main className="bg-ivory min-h-[100svh]">
+    <div className="bg-ivory min-h-[100svh]">
       {/* Fixed navbar spacer */}
       <div className="h-14 md:h-16" />
 
@@ -118,7 +118,7 @@ const ShopifyContentPage = ({ handle, subtitle }: ShopifyContentPageProps) => {
           </article>
         )}
       </div>
-    </main>
+    </div>
   );
 };
 

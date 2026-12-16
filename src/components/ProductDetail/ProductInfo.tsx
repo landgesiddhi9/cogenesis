@@ -6,6 +6,10 @@ import SalePrice from "../SalePrice";
 import { getBestCompareAtPrice } from "../../utils/price";
 import { getProductSizes, getProductColorOptions, resolveProductVariant } from "../../utils/variant";
 
+// Most of one item a customer can add at once. The storefront token cannot
+// read stock levels, so this is a fixed cap rather than the real inventory.
+const MAX_QUANTITY = 10;
+
 interface ProductInfoProps {
   product: ShopifyProduct;
   selectedColor: string;
@@ -257,8 +261,11 @@ const ProductInfo = ({
       <div className="pt-3" />
       <div className="pb-4 flex items-center gap-4 w-fit">
         <button
+          type="button"
+          aria-label="Decrease quantity"
           onClick={() => setQuantity(Math.max(1, quantity - 1))}
-          className="w-11 h-11 flex items-center justify-center border border-stone/20 hover:border-charcoal/40 transition-colors rounded-sm text-lg"
+          disabled={quantity <= 1}
+          className="w-11 h-11 flex items-center justify-center border border-stone/20 hover:border-charcoal/40 transition-colors rounded-sm text-lg disabled:opacity-40 disabled:cursor-not-allowed"
           style={{
             fontFamily: "'Cormorant Garamond', 'Canela', serif",
             fontWeight: 300,
@@ -277,8 +284,11 @@ const ProductInfo = ({
           {quantity}
         </span>
         <button
-          onClick={() => setQuantity(quantity + 1)}
-          className="w-11 h-11 flex items-center justify-center border border-stone/20 hover:border-charcoal/40 transition-colors rounded-sm text-lg"
+          type="button"
+          aria-label="Increase quantity"
+          onClick={() => setQuantity(Math.min(MAX_QUANTITY, quantity + 1))}
+          disabled={quantity >= MAX_QUANTITY}
+          className="w-11 h-11 flex items-center justify-center border border-stone/20 hover:border-charcoal/40 transition-colors rounded-sm text-lg disabled:opacity-40 disabled:cursor-not-allowed"
           style={{
             fontFamily: "'Cormorant Garamond', 'Canela', serif",
             fontWeight: 300,

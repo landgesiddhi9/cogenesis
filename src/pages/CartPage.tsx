@@ -46,14 +46,14 @@ const SizeSelector = ({ product }: { product: ShopifyProduct }) => {
             Added — {addedSize} ✓
           </p>
         ) : (
-          <div className="flex flex-wrap justify-center gap-x-3 gap-y-1.5">
+          <div className="flex flex-wrap justify-center gap-x-1 gap-y-1.5">
             {sizes.map((s) => (
               <button
                 key={s}
                 type="button"
                 disabled={addingSize === s}
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); handleAdd(s); }}
-                className="font-sans text-[10px] uppercase tracking-[0.1em] text-[#444] hover:text-[#111] hover:font-semibold transition-all duration-100 py-0.5 disabled:opacity-50"
+                className="font-sans text-[10px] uppercase tracking-[0.1em] text-[#444] hover:text-[#111] hover:font-semibold transition-all duration-100 min-w-6 min-h-6 px-1 disabled:opacity-50"
               >
                 {addingSize === s ? "..." : s}
               </button>
@@ -76,7 +76,7 @@ const StripArrow = ({
   <button
     type="button"
     onClick={onClick}
-    className="text-[#111] hover:opacity-35 transition-opacity duration-150"
+    className="p-2 -m-2 text-[#111] hover:opacity-35 transition-opacity duration-150"
     aria-label={dir === "left" ? "Previous" : "Next"}
   >
     <svg
@@ -267,15 +267,15 @@ const CartPage = () => {
 
   if (loading) {
     return (
-      <main className="bg-ivory min-h-[100svh] pb-24 flex flex-col items-center justify-center">
+      <div className="bg-ivory min-h-[100svh] pb-24 flex flex-col items-center justify-center">
         <p className="font-sans text-[13px] text-[#888] tracking-[0.02em]">Loading shopping bag...</p>
-      </main>
+      </div>
     );
   }
 
   if (error && (!cart || cart.lines.length === 0)) {
     return (
-      <main className="bg-ivory min-h-[100svh] pb-24 flex flex-col items-center justify-center px-6 text-center">
+      <div className="bg-ivory min-h-[100svh] pb-24 flex flex-col items-center justify-center px-6 text-center">
         <p className="font-sans text-[13px] text-[#888] tracking-[0.02em] mb-4">{error}</p>
         <button
           type="button"
@@ -284,14 +284,14 @@ const CartPage = () => {
         >
           Try Again
         </button>
-      </main>
+      </div>
     );
   }
 
   const hasItems = cart && cart.lines.length > 0;
 
   return (
-    <main className="bg-ivory min-h-[100svh] pb-24 flex flex-col">
+    <div className="bg-ivory min-h-[100svh] pb-24 flex flex-col">
       <div className="h-14 md:h-16" />
 
       {hasItems ? (
@@ -413,9 +413,9 @@ const CartPage = () => {
                         )}
                       </span>
                     </div>
-                    <div className="flex justify-between font-sans text-[12px] text-[#555]">
-                      <span>Shipping</span>
-                      <span className="text-[#888]">Free shipping on orders above ₹2,099</span>
+                    <div className="flex justify-between gap-4 font-sans text-[12px] text-[#555]">
+                      <span className="shrink-0">Shipping</span>
+                      <span className="text-right text-[#888]">Free shipping on orders above ₹2,099</span>
                     </div>
                     <div className="border-t border-[#e0ddd8] pt-3 flex justify-between font-sans text-[13px] font-semibold text-[#111]">
                       <span>Total</span>
@@ -449,7 +449,7 @@ const CartPage = () => {
       ) : (
         <>
           {/* ── Hero empty-state message ────────────────────────────────── */}
-          <div className="flex flex-col items-center justify-center text-center px-6 flex-1 py-16 md:py-28">
+          <div className="flex flex-col items-center text-center px-6 py-16 md:py-28">
             <div className="max-w-md">
               <h1 className="font-serif text-[15px] font-bold uppercase tracking-[0.22em] text-[#111] mb-8">
                 Your Shopping Bag Is Empty
@@ -509,7 +509,7 @@ const CartPage = () => {
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 };
 
