@@ -34,6 +34,14 @@ test.describe("/api/chat", () => {
     expect(res.status()).toBe(403);
   });
 
+  test("rejects requests without the site's Origin (403)", async ({ request }) => {
+    const res = await request.post(`${API}/api/chat`, {
+      headers: { "Content-Type": "application/json" },
+      data: { message: "hi" },
+    });
+    expect(res.status()).toBe(403);
+  });
+
   test("rejects an empty message (400)", async ({ request }) => {
     const res = await request.post(`${API}/api/chat`, {
       headers: json({ "X-Real-IP": `${runIp}1` }),

@@ -29,8 +29,9 @@ export default async function handler(req, res) {
   if (typeof res?.status === "function") {
     const origin = req.headers?.origin;
 
-    // Disallow unauthorized origins
-    if (origin && !isChatOriginAllowed(origin)) {
+    // Only the site itself may chat: scripts that omit Origin would otherwise
+    // spend Gemini credit.
+    if (!origin || !isChatOriginAllowed(origin)) {
       return res.status(403).json({ error: "Origin not allowed" });
     }
 
@@ -86,7 +87,7 @@ export default async function handler(req, res) {
   // -------------------------------------------------------------
   const origin = req.headers.get("origin");
 
-  if (origin && !isChatOriginAllowed(origin)) {
+  if (!origin || !isChatOriginAllowed(origin)) {
     return new Response(JSON.stringify({ error: "Origin not allowed" }), {
       status: 403,
       headers: { "Content-Type": "application/json" },

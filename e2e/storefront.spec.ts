@@ -203,17 +203,26 @@ test.describe("Accounts and orders", () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
-  test("sign-in panel offers Shopify sign-in only (no email/password)", async ({ page }) => {
+  test("sign-in panel offers email code, create account and Google (no password)", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Continue to sign in" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Sign in" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByLabel("Email address")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Send sign-in code" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
     await expect(page.locator('input[type="password"]')).toHaveCount(0);
-    await expect(page.locator('input[type="email"]').filter({ visible: true })).toHaveCount(0);
     await expect(page.getByText(/forgot password/i)).toHaveCount(0);
-    await expect(page.getByText(/create account/i)).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Send sign-in code" }).click();
+    await expect(page.getByText("Enter a valid email address.")).toBeVisible();
+
+    await page.getByRole("tab", { name: "Create account" }).click();
+    await expect(page.getByLabel("First name")).toBeVisible();
+    await page.getByLabel("Email address").fill("someone@example.com");
+    await page.locator("form").getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("Enter your first name.")).toBeVisible();
   });
 
-  test("Continue to sign in goes to Shopify's sign-in page", async ({ page }) => {
+  test("Send sign-in code goes to Shopify's sign-in page with the email filled in", async ({ page }) => {
     // Stop at Shopify's page instead of actually signing in.
     let shopifyUrl = "";
     await page.route(/\/oauth\/authorize/, async (route) => {
@@ -223,7 +232,8 @@ test.describe("Accounts and orders", () => {
     const consoleErrors: string[] = [];
     page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
     await page.goto("/login");
-    await page.getByRole("button", { name: "Continue to sign in" }).click();
+    await page.getByLabel("Email address").fill("someone@example.com");
+    await page.getByRole("button", { name: "Send sign-in code" }).click();
 
     // Wait for either the redirect or the "unavailable" message.
     const alert = page.getByRole("alert");
@@ -238,6 +248,7 @@ test.describe("Accounts and orders", () => {
       );
     }
     expect(shopifyUrl).toMatch(/^https:\/\//);
+    expect(new URL(shopifyUrl).searchParams.get("login_hint")).toBe("someone@example.com");
     expect(shopifyUrl).toContain("client_id=");
     expect(shopifyUrl).toContain("code_challenge=");
   });

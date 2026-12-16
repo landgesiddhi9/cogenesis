@@ -72,7 +72,7 @@ async function handleNewsletterRequest(request) {
     });
   }
 
-  const rate = await checkRateLimit(getClientIp(request), NEWSLETTER_RATE_LIMIT);
+  const rate = await checkRateLimit(getClientIp(request.headers), NEWSLETTER_RATE_LIMIT);
   if (!rate.allowed) {
     return jsonResponse(request, 429, {
       status: "error",
