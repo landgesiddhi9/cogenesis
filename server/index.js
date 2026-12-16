@@ -14,8 +14,8 @@ const PORT = process.env.PORT || 3001;
 
 const chatCors = cors({
   origin(origin, callback) {
-    // Allow non-browser requests (no origin) or allowed origins
-    if (!origin || isChatOriginAllowed(origin)) {
+    // Only the site itself may chat (requests without an Origin are refused)
+    if (origin && isChatOriginAllowed(origin)) {
       callback(null, true);
     } else {
       callback(new Error("CORS_NOT_ALLOWED"));

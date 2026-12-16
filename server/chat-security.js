@@ -113,6 +113,12 @@ export function isChatOriginAllowed(origin) {
 export function getClientIp(reqOrHeaders) {
   const isVercel = Boolean(process.env.VERCEL);
 
+  // A Web Request carries its headers in a Headers object: read from that,
+  // otherwise every visitor would share one "127.0.0.1" rate-limit bucket.
+  if (typeof reqOrHeaders?.headers?.get === "function") {
+    reqOrHeaders = reqOrHeaders.headers;
+  }
+
   // Check if Web Request (Headers object)
   if (typeof reqOrHeaders?.get === "function") {
     const realIp = reqOrHeaders.get("x-real-ip")?.trim();
