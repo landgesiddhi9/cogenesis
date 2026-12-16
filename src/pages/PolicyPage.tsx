@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DOMPurify from "dompurify";
 import { useNavigate } from "react-router-dom";
 import { fetchShopifyPolicies, type PolicyKey, type ShopifyPolicy } from "../services/policy.service";
 
@@ -194,7 +195,7 @@ const PolicyPage = ({ policyKey }: PolicyPageProps) => {
                 {/* Shopify HTML body */}
                 <div
                   className="policy-prose"
-                  dangerouslySetInnerHTML={{ __html: activePolicy.body }}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(activePolicy.body) }}
                 />
               </article>
             )}

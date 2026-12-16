@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import DOMPurify from "dompurify";
 import { getShopifyPage, type ShopifyPage } from "../services/page.service";
 
 // ── Loading skeleton — mirrors the policy page skeleton ──────────────────────
@@ -113,7 +114,7 @@ const ShopifyContentPage = ({ handle, subtitle }: ShopifyContentPageProps) => {
             <div className="h-px bg-[#ddd5c8]/70 mb-8 md:mb-10" />
             <div
               className="policy-prose"
-              dangerouslySetInnerHTML={{ __html: hasBody ? page.body : "<p class='text-center text-[#9a9080]'>No content available for this page.</p>" }}
+              dangerouslySetInnerHTML={{ __html: hasBody ? DOMPurify.sanitize(page.body) : "<p class='text-center text-[#9a9080]'>No content available for this page.</p>" }}
             />
           </article>
         )}

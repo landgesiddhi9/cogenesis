@@ -297,6 +297,22 @@ const readPendingOAuthRequest = (): PendingOAuthRequest => {
   }
 };
 
+/** Reads the claims of a JWT without verifying its signature. */
+const decodeJwtClaims = (token: string): Record<string, unknown> | null => {
+  const payload = token.split(".")[1];
+  if (!payload) return null;
+  try {
+    const base64 = payload.replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), "=");
+    const json = new TextDecoder().decode(
+      Uint8Array.from(atob(padded), (c) => c.charCodeAt(0)),
+    );
+    return JSON.parse(json) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+};
+
 export async function exchangeAuthorizationCode(
   code: string,
   state: string,
@@ -344,6 +360,14 @@ export async function exchangeAuthorizationCode(
   }
   if (!tokens.access_token) {
     throw new Error("Shopify did not return an access token.");
+  }
+  // The ID token must carry the nonce this sign-in started with, so a token
+  // issued for another sign-in can't be replayed here.
+  if (tokens.id_token) {
+    const claims = decodeJwtClaims(tokens.id_token);
+    if (!claims || claims.nonce !== pending.nonce) {
+      throw new Error("Login validation failed: ID token nonce did not match.");
+    }
   }
   return tokens;
 }
