@@ -244,7 +244,14 @@ export async function generateCodeChallenge(
   return base64UrlEncode(new Uint8Array(digest));
 }
 
-export async function startShopifyCustomerAuth(): Promise<void> {
+export interface StartShopifyAuthOptions {
+  /** Prefills the email on Shopify's sign-in page, so the customer only has to request the code. */
+  loginHint?: string;
+}
+
+export async function startShopifyCustomerAuth(
+  options: StartShopifyAuthOptions = {},
+): Promise<void> {
   const configuration = await discoverOpenIdConfiguration();
   if (
     !configuration.code_challenge_methods_supported?.includes("S256")
@@ -276,6 +283,8 @@ export async function startShopifyCustomerAuth(): Promise<void> {
     code_challenge: codeChallenge,
     code_challenge_method: "S256",
   });
+  const loginHint = options.loginHint?.trim();
+  if (loginHint) parameters.set("login_hint", loginHint);
 
   window.location.assign(
     `${configuration.authorization_endpoint}?${parameters.toString()}`,
@@ -782,6 +791,85 @@ const loadAndSyncShopifyCustomerAddresses = async (
   };
 };
 
+// Name typed on our "Create account" form, applied to the Shopify account once
+// the customer has verified their email with Shopify's one-time code.
+const PENDING_PROFILE_KEY = "cogenesis_pending_profile";
+
+interface PendingProfile {
+  email: string;
+  firstName: string;
+  lastName: string;
+}
+
+export function savePendingProfile(profile: PendingProfile): void {
+  sessionStorage.setItem(PENDING_PROFILE_KEY, JSON.stringify(profile));
+}
+
+export function clearPendingProfile(): void {
+  sessionStorage.removeItem(PENDING_PROFILE_KEY);
+}
+
+const CUSTOMER_UPDATE_MUTATION = `
+  mutation CustomerUpdate($input: CustomerUpdateInput!) {
+    customerUpdate(input: $input) {
+      customer { firstName lastName }
+      userErrors { field message }
+    }
+  }
+`;
+
+/**
+ * If this sign-in started from our "Create account" form, save the name the
+ * customer entered to their Shopify account. Only fills names Shopify doesn't
+ * already have, and only for the email they signed up with. Never blocks sign-in.
+ */
+async function applyPendingProfile(
+  accessToken: string,
+  profile: ShopifyCustomerProfile,
+): Promise<ShopifyCustomerProfile> {
+  const raw = sessionStorage.getItem(PENDING_PROFILE_KEY);
+  sessionStorage.removeItem(PENDING_PROFILE_KEY);
+  if (!raw) return profile;
+
+  try {
+    const pending = JSON.parse(raw) as PendingProfile;
+    const signedInEmail = (
+      profile.emailAddress?.emailAddress || profile.email || ""
+    ).trim().toLowerCase();
+    if (!signedInEmail || signedInEmail !== pending.email.trim().toLowerCase()) {
+      return profile;
+    }
+
+    const input: { firstName?: string; lastName?: string } = {};
+    if (!profile.firstName?.trim() && pending.firstName.trim()) {
+      input.firstName = pending.firstName.trim();
+    }
+    if (!profile.lastName?.trim() && pending.lastName.trim()) {
+      input.lastName = pending.lastName.trim();
+    }
+    if (!input.firstName && !input.lastName) return profile;
+
+    const data = await customerApiMutation<{
+      customerUpdate: {
+        customer: { firstName?: string | null; lastName?: string | null } | null;
+        userErrors: Array<{ message: string }>;
+      };
+    }>(accessToken, CUSTOMER_UPDATE_MUTATION, { input });
+    if (data.customerUpdate.userErrors.length) {
+      console.warn("[login] Could not save name:", data.customerUpdate.userErrors);
+      return profile;
+    }
+    return {
+      ...profile,
+      firstName: data.customerUpdate.customer?.firstName ?? profile.firstName,
+      lastName: data.customerUpdate.customer?.lastName ?? profile.lastName,
+    };
+  } catch (error) {
+    console.warn("[login] Could not save name:", error);
+    return profile;
+  }
+}
+
 export async function handleShopifyOAuthCallback(
   search: string,
 ): Promise<{ profile: ShopifyCustomerProfile; tokens: ShopifyTokenResponse }> {
@@ -803,7 +891,8 @@ export async function handleShopifyOAuthCallback(
   }
 
   const tokens = await exchangeAuthorizationCode(code, state);
-  const profile = await fetchShopifyCustomerProfile(tokens.access_token);
+  const fetchedProfile = await fetchShopifyCustomerProfile(tokens.access_token);
+  const profile = await applyPendingProfile(tokens.access_token, fetchedProfile);
   sessionStorage.removeItem(PENDING_OAUTH_KEY);
   return { profile, tokens };
 }
