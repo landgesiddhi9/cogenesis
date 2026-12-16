@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   EMPTY_FILTERS,
   type FilterOptions,
@@ -71,6 +71,16 @@ const FilterPanel = ({ isOpen, onClose, options, applied, onApply }: FilterPanel
     setWasOpen(isOpen);
     if (isOpen) setDraft(applied);
   }
+
+  // Escape closes the panel without applying the draft.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
 
   const [lo, hi] = options.priceBounds;
   const price = draft.price ?? [lo, hi];

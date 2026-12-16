@@ -182,7 +182,7 @@ const FAQPage = () => {
   };
 
   return (
-    <main className="bg-ivory min-h-[100svh]">
+    <div className="bg-ivory min-h-[100svh]">
       <div className="h-14 md:h-16" />
 
       {/* Hero */}
@@ -345,7 +345,7 @@ const FAQPage = () => {
           </motion.div>
         </div>
       </div>
-    </main>
+    </div>
   );
 };
 

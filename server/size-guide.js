@@ -131,6 +131,36 @@ export const SIZE_GUIDE_CHARTS = {
 };
 
 /**
+ * The charts above are GARMENT measurements, but shoppers enter BODY
+ * measurements. A garment has to be a little bigger than the body it fits
+ * ("ease"), so each body measurement is raised by this much (inches) before it
+ * is compared with the chart. Lengths (sleeve, inseam) need no ease.
+ */
+export const BODY_TO_GARMENT_EASE_IN = {
+  shirt: { shoulder: 0, chest: 2, waist: 2 },
+  trouser: { waist: 1, hip: 2 },
+};
+
+/** Ease for one measurement, in the unit the shopper is using. */
+export function getEase(garmentCategory, key, unit = "in") {
+  const inches = BODY_TO_GARMENT_EASE_IN[garmentCategory]?.[key] ?? 0;
+  return unit === "cm" ? Math.round(inches * 2.54 * 10) / 10 : inches;
+}
+
+/**
+ * Body-measurement range the chart covers for one key: the smallest and
+ * largest garment value minus the ease. Used for the "Guide:" hints.
+ */
+export function getBodyGuideRange(chartKey, key, unit = "in") {
+  const chart = SIZE_GUIDE_CHARTS[chartKey] || SIZE_GUIDE_CHARTS["classic-full-sleeve"];
+  const measureUnit = unit === "cm" ? "cm" : "in";
+  const ease = getEase(chart.garmentCategory, key, measureUnit);
+  const values = chart.sizes.map((r) => r[measureUnit][key]);
+  const round = (n) => Math.round(n * 10) / 10;
+  return { min: round(values[0] - ease), max: round(values[values.length - 1] - ease) };
+}
+
+/**
  * Resolves the matching CoGenesis size chart key for a Shopify product.
  */
 export function resolveChartKeyForProduct(product) {
@@ -212,7 +242,7 @@ export function recommendSizeFromGuide({
         userValue: shoulder,
         scale: rows.map((r) => r[measureUnit].shoulder),
         weight: 1.0,
-        score: interpolateScale(shoulder, rows.map((r) => r[measureUnit].shoulder)),
+        score: interpolateScale(shoulder + getEase(chart.garmentCategory, "shoulder", measureUnit), rows.map((r) => r[measureUnit].shoulder)),
       });
     }
     if (typeof chest === "number" && Number.isFinite(chest) && chest > 0) {
@@ -222,7 +252,7 @@ export function recommendSizeFromGuide({
         userValue: chest,
         scale: rows.map((r) => r[measureUnit].chest),
         weight: 1.0,
-        score: interpolateScale(chest, rows.map((r) => r[measureUnit].chest)),
+        score: interpolateScale(chest + getEase(chart.garmentCategory, "chest", measureUnit), rows.map((r) => r[measureUnit].chest)),
       });
     }
     if (typeof waist === "number" && Number.isFinite(waist) && waist > 0) {
@@ -232,7 +262,7 @@ export function recommendSizeFromGuide({
         userValue: waist,
         scale: rows.map((r) => r[measureUnit].waist),
         weight: 0.85,
-        score: interpolateScale(waist, rows.map((r) => r[measureUnit].waist)),
+        score: interpolateScale(waist + getEase(chart.garmentCategory, "waist", measureUnit), rows.map((r) => r[measureUnit].waist)),
       });
     }
     if (typeof sleeveLength === "number" && Number.isFinite(sleeveLength) && sleeveLength > 0) {
@@ -253,7 +283,7 @@ export function recommendSizeFromGuide({
         userValue: waist,
         scale: rows.map((r) => r[measureUnit].waist),
         weight: 1.0,
-        score: interpolateScale(waist, rows.map((r) => r[measureUnit].waist)),
+        score: interpolateScale(waist + getEase(chart.garmentCategory, "waist", measureUnit), rows.map((r) => r[measureUnit].waist)),
       });
     }
     if (typeof hip === "number" && Number.isFinite(hip) && hip > 0) {
@@ -263,7 +293,7 @@ export function recommendSizeFromGuide({
         userValue: hip,
         scale: rows.map((r) => r[measureUnit].hip),
         weight: 0.9,
-        score: interpolateScale(hip, rows.map((r) => r[measureUnit].hip)),
+        score: interpolateScale(hip + getEase(chart.garmentCategory, "hip", measureUnit), rows.map((r) => r[measureUnit].hip)),
       });
     }
     if (typeof inseamLength === "number" && Number.isFinite(inseamLength) && inseamLength > 0) {
@@ -312,7 +342,11 @@ export function recommendSizeFromGuide({
   const notes = [];
   const comparisons = dimensions.map((d) => {
     const specVal = recommendedRow[measureUnit][d.key];
-    return `${d.label}: yours ${d.userValue}${unitSuffix} vs ${recommendedRow.label} spec ${specVal}${unitSuffix}`;
+    const ease = getEase(chart.garmentCategory, d.key, measureUnit);
+    const needs = Math.round((d.userValue + ease) * 10) / 10;
+    return ease > 0
+      ? `${d.label}: your ${d.userValue}${unitSuffix} body fits a garment of about ${needs}${unitSuffix}; ${recommendedRow.label} measures ${specVal}${unitSuffix}`
+      : `${d.label}: yours ${d.userValue}${unitSuffix} vs ${recommendedRow.label} garment ${specVal}${unitSuffix}`;
   });
 
   if (typeof heightCm === "number" && Number.isFinite(heightCm) && heightCm > 0) {
@@ -391,5 +425,11 @@ export function formatSizeGuideForPrompt() {
     return `${chart.name}:\n${rows}`;
   });
 
-  return sections.join("\n\n");
+  const easeNote =
+    "These are GARMENT measurements. Shoppers usually give BODY measurements: " +
+    `a garment should be about ${BODY_TO_GARMENT_EASE_IN.shirt.chest}" larger at the chest and ${BODY_TO_GARMENT_EASE_IN.shirt.waist}" at the waist for shirts, ` +
+    `and ${BODY_TO_GARMENT_EASE_IN.trouser.waist}" at the waist and ${BODY_TO_GARMENT_EASE_IN.trouser.hip}" at the hip for trousers. ` +
+    "Use the recommend_size tool rather than comparing body numbers to the chart directly.";
+
+  return `${easeNote}\n\n${sections.join("\n\n")}`;
 }

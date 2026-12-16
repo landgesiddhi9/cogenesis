@@ -118,7 +118,7 @@ const scrollToFooterNewsletter = () => {
 
 const AboutPage = () => {
   return (
-    <main className="bg-ivory font-sans text-[#261317]">
+    <div className="bg-ivory font-sans text-[#261317]">
       <div className="mx-auto max-w-[800px] px-6">
         <section
           aria-labelledby="about-title"
@@ -304,7 +304,7 @@ const AboutPage = () => {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 };
 

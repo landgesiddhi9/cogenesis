@@ -110,7 +110,7 @@ const BestSellersPage = () => {
 
 
   return (
-    <main className="bg-ivory min-h-[100svh]">
+    <div className="bg-ivory min-h-[100svh]">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
         <div className="text-left md:text-center mb-0 md:mb-12">
           <h1
@@ -132,7 +132,7 @@ const BestSellersPage = () => {
 
             <button
               onClick={() => setIsFilterOpen(true)}
-              className="text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide font-sans"
+              className="py-2 -my-2 text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide font-sans"
             >
               Filter{activeFilterCount > 0 && ` (${activeFilterCount})`}
             </button>
@@ -197,7 +197,7 @@ const BestSellersPage = () => {
         applied={activeFilters}
         onApply={setActiveFilters}
       />
-    </main>
+    </div>
   );
 };
 

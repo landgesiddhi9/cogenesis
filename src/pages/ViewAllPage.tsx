@@ -174,7 +174,7 @@ const CollectionsPage = () => {
 
 
   return (
-    <main className="bg-ivory min-h-[100svh]">
+    <div className="bg-ivory min-h-[100svh]">
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-16 md:py-24">
         <div className="text-center mb-0 md:mb-12">
           <div className="mb-3 md:mb-10">
@@ -190,7 +190,7 @@ const CollectionsPage = () => {
 
             <button
               onClick={() => setIsFilterOpen(true)}
-              className="text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide font-sans"
+              className="py-2 -my-2 text-sm text-charcoal/70 hover:text-charcoal transition-colors tracking-wide font-sans"
             >
               Filter{activeFilterCount > 0 && ` (${activeFilterCount})`}
             </button>
@@ -257,7 +257,7 @@ const CollectionsPage = () => {
         applied={otherFilters}
         onApply={setOtherFilters}
       />
-    </main>
+    </div>
   );
 };
 

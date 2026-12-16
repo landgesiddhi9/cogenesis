@@ -152,7 +152,7 @@ const PurchasesPage = () => {
   }, [retry, isShopify]);
 
   return (
-    <main className="bg-ivory min-h-[100svh] pb-16">
+    <div className="bg-ivory min-h-[100svh] pb-16">
       {/* Navbar offset */}
       <div className="h-14 md:h-16" />
 
@@ -220,7 +220,7 @@ const PurchasesPage = () => {
           </Link>
         </section>
       )}
-    </main>
+    </div>
   );
 };
 

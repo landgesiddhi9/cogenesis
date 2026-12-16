@@ -63,7 +63,7 @@ const LoginPage: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate("/")}
-            className="absolute right-6 top-6 text-[28px] leading-none text-[#111] transition-opacity duration-200 hover:opacity-70 z-10"
+            className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center text-[28px] leading-none text-[#111] transition-opacity duration-200 hover:opacity-70 z-10"
             aria-label="Close login panel"
           >
             ×

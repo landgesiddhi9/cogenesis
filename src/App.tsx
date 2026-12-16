@@ -39,6 +39,45 @@ const ContactUsPage = lazy(() => import("./pages/ContactUsPage"));
 const AboutPage = lazy(() => import("./pages/AboutPage"));
 const ShopifyContentPage = lazy(() => import("./pages/ShopifyContentPage"));
 const AccountAuthorizePage = lazy(() => import("./pages/AccountAuthorizePage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
+
+const SITE_NAME = "COGENESIS";
+
+// Browser tab titles. Product and collection pages set their own once loaded.
+const PAGE_TITLES: Record<string, string> = {
+  "/login": "Sign in",
+  "/wishlist": "Wishlist",
+  "/account": "My account",
+  "/account/authorize": "Signing in",
+  "/cart": "Shopping bag",
+  "/search": "Search",
+  "/purchases": "My purchases",
+  "/returns": "Returns",
+  "/refunds": "Refunds",
+  "/privacy-policy": "Privacy Policy",
+  "/refund-policy": "Refund Policy",
+  "/shipping-policy": "Shipping Policy",
+  "/terms-and-conditions": "Terms & Conditions",
+  "/contact": "Contact us",
+  "/about": "About us",
+  "/fabric-and-care-guide": "Fabric and Care Guide",
+  "/new-arrivals": "New Arrivals",
+  "/faqs": "FAQs",
+  "/launching-soon": "Launching Soon",
+  "/men/best-sellers": "Best Sellers",
+  "/men/view-all": "Shop Men",
+  "/women": "Women",
+};
+
+const pageTitleFor = (pathname: string): string | null => {
+  if (pathname.startsWith("/products/") || pathname.startsWith("/collections/")) {
+    return null;
+  }
+  if (pathname.startsWith("/women/")) return `Women | ${SITE_NAME}`;
+  if (pathname === "/") return SITE_NAME;
+  const title = PAGE_TITLES[pathname];
+  return `${title ?? "Page not found"} | ${SITE_NAME}`;
+};
 
 const CollectionRouteWrapper = () => {
   const { handle } = useParams<{ handle: string }>();
@@ -55,6 +94,11 @@ function App() {
   const currentPath = `${location.pathname}${location.search}${location.hash}`;
   const previousPathRef = useRef(currentPath);
   const isLoginPage = location.pathname === "/login";
+
+  useEffect(() => {
+    const title = pageTitleFor(location.pathname);
+    if (title) document.title = title;
+  }, [location.pathname]);
 
   useEffect(() => {
     if (location.pathname === "/login") {
@@ -76,11 +120,11 @@ function App() {
       <Navbar />
 
       <main
-        className={
+        className={`min-h-[100svh] ${
           location.pathname === "/launching-soon" || location.pathname.startsWith("/women")
             ? ""
             : "pt-[68px] md:pt-16"
-        }
+        }`}
       >
         <ErrorBoundary>
           <Suspense fallback={<LoadingFallback />}>
@@ -213,7 +257,7 @@ function App() {
           />
 
           {/* 404 */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
           </Suspense>
         </ErrorBoundary>

@@ -152,32 +152,32 @@ const Footer = () => {
           </h4>
           <ul className="mt-2 space-y-1.5">
             <li>
-              <Link to="/contact" className="font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
+              <Link to="/contact" className="inline-block py-[3px] -my-[3px] font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
                 Contact Us
               </Link>
             </li>
             <li>
-              <a href="/faqs" className="font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
+              <Link to="/faqs" className="inline-block py-[3px] -my-[3px] font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
                 FAQs
-              </a>
+              </Link>
             </li>
             <li>
-              <Link to="/shipping-policy" className="font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
+              <Link to="/shipping-policy" className="inline-block py-[3px] -my-[3px] font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
                 Shipping Policy
               </Link>
             </li>
             <li>
-              <Link to="/refund-policy" className="font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
+              <Link to="/refund-policy" className="inline-block py-[3px] -my-[3px] font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
                 Refund Policy
               </Link>
             </li>
             <li>
-              <Link to="/terms-and-conditions" className="font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
+              <Link to="/terms-and-conditions" className="inline-block py-[3px] -my-[3px] font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
                 Terms &amp; Conditions
               </Link>
             </li>
             <li>
-              <Link to="/privacy-policy" className="font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
+              <Link to="/privacy-policy" className="inline-block py-[3px] -my-[3px] font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
                 Privacy Policy
               </Link>
             </li>
@@ -191,9 +191,9 @@ const Footer = () => {
           </h4>
           <ul className="mt-2 space-y-1.5">
             <li>
-              <a href="/about" className="font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
+              <Link to="/about" className="inline-block py-[3px] -my-[3px] font-sans text-[12px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300">
                 About Us
-              </a>
+              </Link>
             </li>
           </ul>
         </div>
@@ -371,20 +371,20 @@ const Footer = () => {
               </h4>
               <ul className="space-y-3 mt-4">
                 <li>
-                  <a
-                    href="/men/view-all"
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                  <Link
+                    to="/men/view-all"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     Men
-                  </a>
+                  </Link>
                 </li>
                 <li>
-                  <a
-                    href="/women"
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                  <Link
+                    to="/women"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     Women
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <a
@@ -393,7 +393,7 @@ const Footer = () => {
                       event.preventDefault();
                       window.dispatchEvent(new Event("cogenesis:open-fabric-menu"));
                     }}
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     Fabric
                   </a>
@@ -410,23 +410,23 @@ const Footer = () => {
                 <li>
                   <Link
                     to="/contact"
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     Contact Us
                   </Link>
                 </li>
                 <li>
-                  <a
-                    href="/faqs"
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                  <Link
+                    to="/faqs"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     FAQs
-                  </a>
+                  </Link>
                 </li>
                 <li>
                   <Link
                     to="/shipping-policy"
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     Shipping Policy
                   </Link>
@@ -434,7 +434,7 @@ const Footer = () => {
                 <li>
                   <Link
                     to="/refund-policy"
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     Refund Policy
                   </Link>
@@ -442,7 +442,7 @@ const Footer = () => {
                 <li>
                   <Link
                     to="/terms-and-conditions"
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     Terms & Conditions
                   </Link>
@@ -450,7 +450,7 @@ const Footer = () => {
                 <li>
                   <Link
                     to="/privacy-policy"
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     Privacy Policy
                   </Link>
@@ -465,12 +465,12 @@ const Footer = () => {
               </h4>
               <ul className="space-y-3 mt-4 mb-20">
                 <li>
-                  <a
-                    href="/about"
-                    className="font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
+                  <Link
+                    to="/about"
+                    className="inline-block py-[3px] -my-[3px] font-sans text-[13px] text-[#7a7260] hover:text-[#3d3929] transition-colors duration-300"
                   >
                     About Us
-                  </a>
+                  </Link>
                 </li>
               </ul>
 

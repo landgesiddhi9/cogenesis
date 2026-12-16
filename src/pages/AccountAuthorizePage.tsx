@@ -52,7 +52,7 @@ const AccountAuthorizePage = () => {
   }, [navigate]);
 
   return (
-    <main className="bg-ivory min-h-[100svh] font-sans flex items-center justify-center px-6">
+    <div className="bg-ivory min-h-[100svh] font-sans flex items-center justify-center px-6">
       {error ? (
         <div className="text-center max-w-md">
           <p className="text-[13px] text-red-600 mb-6">{error}</p>
@@ -67,7 +67,7 @@ const AccountAuthorizePage = () => {
       ) : (
         <p className="text-[13px] text-[#666]">Completing secure sign-in...</p>
       )}
-    </main>
+    </div>
   );
 };
 

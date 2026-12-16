@@ -99,8 +99,8 @@ const ProductCard = ({
         <button
           type="button"
           onClick={handleWishlistToggle}
-          className={`absolute top-5 right-5 z-20 p-0 bg-transparent border-none cursor-pointer transition-opacity duration-300 ${
-            wishlisted ? "opacity-100" : "opacity-0 group-hover/image:opacity-100"
+          className={`absolute top-3 right-3 z-20 p-2 bg-transparent border-none cursor-pointer transition-opacity duration-300 ${
+            wishlisted ? "opacity-100" : "opacity-0 group-hover/image:opacity-100 [@media(hover:none)]:opacity-100"
           }`}
           aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
         >

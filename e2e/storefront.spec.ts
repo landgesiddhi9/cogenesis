@@ -88,9 +88,10 @@ test.describe("Pages", () => {
     });
   }
 
-  test("unknown URLs fall back to the home page", async ({ page }) => {
+  test("unknown URLs show a not-found page", async ({ page }) => {
     await page.goto("/this/does/not/exist");
-    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { name: "Page Not Found" })).toBeVisible();
+    await expect(page).toHaveTitle(/Page not found/);
   });
 
   test("missing product shows a not-found message", async ({ page }) => {

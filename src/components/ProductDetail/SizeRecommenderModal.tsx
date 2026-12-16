@@ -3,6 +3,7 @@ import type { ShopifyProduct } from "../../types";
 import { resolveProductVariant } from "../../utils/variant";
 import {
   SIZE_GUIDE_CHARTS,
+  getBodyGuideRange,
   recommendSizeFromGuide,
   resolveChartKeyForProduct,
   type FitPreference,
@@ -394,6 +395,19 @@ const SizeRecommenderModal = ({
   const firstSpec = chart.sizes[0][unit];
   const midSpec = chart.sizes[1][unit]; // M spec used for accurate dynamic placeholders
   const lastSpec = chart.sizes[chart.sizes.length - 1][unit];
+  // The chart is garment measurements; shoppers enter body measurements, so
+  // hints and placeholders show the body range (garment minus ease).
+  const bodyRange = (key: "shoulder" | "chest" | "waist" | "hip") =>
+    getBodyGuideRange(chartKey, key, unit);
+  const bodyExample = (key: "shoulder" | "chest" | "waist" | "hip", garmentMid: number) => {
+    const { min } = bodyRange(key);
+    const garmentMin = (firstSpec as unknown as Record<string, number>)[key];
+    return Math.round((garmentMid - (garmentMin - min)) * 10) / 10;
+  };
+  const bodyRangeText = (key: "shoulder" | "chest" | "waist" | "hip") => {
+    const { min, max } = bodyRange(key);
+    return `${min}${unitSuffix} – ${max}${unitSuffix}`;
+  };
   const minLabel = chart.sizes[0].label;
   const maxLabel = chart.sizes[chart.sizes.length - 1].label;
 
@@ -423,8 +437,8 @@ const SizeRecommenderModal = ({
       ? getGuideRangeNotice(
           shoulder,
           unit,
-          (firstSpec as ShirtMeasurements).shoulder,
-          (lastSpec as ShirtMeasurements).shoulder,
+          bodyRange("shoulder").min,
+          bodyRange("shoulder").max,
           minLabel,
           maxLabel,
         )
@@ -435,8 +449,8 @@ const SizeRecommenderModal = ({
       ? getGuideRangeNotice(
           chest,
           unit,
-          (firstSpec as ShirtMeasurements).chest,
-          (lastSpec as ShirtMeasurements).chest,
+          bodyRange("chest").min,
+          bodyRange("chest").max,
           minLabel,
           maxLabel,
         )
@@ -446,12 +460,8 @@ const SizeRecommenderModal = ({
     ? getGuideRangeNotice(
         waist,
         unit,
-        isTrouser
-          ? (firstSpec as TrouserMeasurements).waist
-          : (firstSpec as ShirtMeasurements).waist,
-        isTrouser
-          ? (lastSpec as TrouserMeasurements).waist
-          : (lastSpec as ShirtMeasurements).waist,
+        bodyRange("waist").min,
+        bodyRange("waist").max,
         minLabel,
         maxLabel,
       )
@@ -462,8 +472,8 @@ const SizeRecommenderModal = ({
       ? getGuideRangeNotice(
           hip,
           unit,
-          (firstSpec as TrouserMeasurements).hip,
-          (lastSpec as TrouserMeasurements).hip,
+          bodyRange("hip").min,
+          bodyRange("hip").max,
           minLabel,
           maxLabel,
         )
@@ -704,7 +714,7 @@ const SizeRecommenderModal = ({
               })}
             </div>
             <span
-              className="font-sans text-[11px] uppercase tracking-[0.12em] text-stone truncate"
+              className="font-sans text-[11px] uppercase tracking-[0.12em] text-stone leading-snug md:truncate"
               aria-live="polite"
             >
               {STEP_TITLES[step]}
@@ -783,8 +793,8 @@ const SizeRecommenderModal = ({
                       unit={unit}
                       value={waist}
                       onChange={setWaist}
-                      placeholder={`e.g. ${(midSpec as TrouserMeasurements).waist}`}
-                      rangeText={`${(firstSpec as TrouserMeasurements).waist}${unitSuffix} – ${(lastSpec as TrouserMeasurements).waist}${unitSuffix}`}
+                      placeholder={`e.g. ${bodyExample("waist", (midSpec as TrouserMeasurements).waist)}`}
+                      rangeText={bodyRangeText("waist")}
                       error={waistError}
                       notice={waistNotice}
                     />
@@ -794,8 +804,8 @@ const SizeRecommenderModal = ({
                       unit={unit}
                       value={hip}
                       onChange={setHip}
-                      placeholder={`e.g. ${(midSpec as TrouserMeasurements).hip}`}
-                      rangeText={`${(firstSpec as TrouserMeasurements).hip}${unitSuffix} – ${(lastSpec as TrouserMeasurements).hip}${unitSuffix}`}
+                      placeholder={`e.g. ${bodyExample("hip", (midSpec as TrouserMeasurements).hip)}`}
+                      rangeText={bodyRangeText("hip")}
                       optional
                       error={hipError}
                       notice={hipNotice}
@@ -809,8 +819,8 @@ const SizeRecommenderModal = ({
                       unit={unit}
                       value={shoulder}
                       onChange={setShoulder}
-                      placeholder={`e.g. ${(midSpec as ShirtMeasurements).shoulder}`}
-                      rangeText={`${(firstSpec as ShirtMeasurements).shoulder}${unitSuffix} – ${(lastSpec as ShirtMeasurements).shoulder}${unitSuffix}`}
+                      placeholder={`e.g. ${bodyExample("shoulder", (midSpec as ShirtMeasurements).shoulder)}`}
+                      rangeText={bodyRangeText("shoulder")}
                       error={shoulderError}
                       notice={shoulderNotice}
                     />
@@ -820,8 +830,8 @@ const SizeRecommenderModal = ({
                       unit={unit}
                       value={chest}
                       onChange={setChest}
-                      placeholder={`e.g. ${(midSpec as ShirtMeasurements).chest}`}
-                      rangeText={`${(firstSpec as ShirtMeasurements).chest}${unitSuffix} – ${(lastSpec as ShirtMeasurements).chest}${unitSuffix}`}
+                      placeholder={`e.g. ${bodyExample("chest", (midSpec as ShirtMeasurements).chest)}`}
+                      rangeText={bodyRangeText("chest")}
                       error={chestError}
                       notice={chestNotice}
                     />
@@ -831,8 +841,8 @@ const SizeRecommenderModal = ({
                       unit={unit}
                       value={waist}
                       onChange={setWaist}
-                      placeholder={`e.g. ${(midSpec as ShirtMeasurements).waist}`}
-                      rangeText={`${(firstSpec as ShirtMeasurements).waist}${unitSuffix} – ${(lastSpec as ShirtMeasurements).waist}${unitSuffix}`}
+                      placeholder={`e.g. ${bodyExample("waist", (midSpec as ShirtMeasurements).waist)}`}
+                      rangeText={bodyRangeText("waist")}
                       optional
                       error={waistError}
                       notice={waistNotice}
@@ -869,7 +879,10 @@ const SizeRecommenderModal = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="font-sans text-[11px] uppercase tracking-[0.11em] text-charcoal">
+                      <label
+                        htmlFor={heightMode === "cm" ? `${formId}-height-cm` : `${formId}-height-ft`}
+                        className="font-sans text-[11px] uppercase tracking-[0.11em] text-charcoal"
+                      >
                         Height
                       </label>
                       <div className="flex items-center gap-2 font-sans text-[11px]">
@@ -901,6 +914,9 @@ const SizeRecommenderModal = ({
 
                     {heightMode === "cm" ? (
                       <input
+                        id={`${formId}-height-cm`}
+                        aria-label="Height in centimetres"
+                        aria-invalid={Boolean(heightError)}
                         type="number"
                         inputMode="decimal"
                         step="any"
@@ -918,6 +934,8 @@ const SizeRecommenderModal = ({
                     ) : (
                       <div className="grid grid-cols-2 gap-2.5">
                         <input
+                          id={`${formId}-height-ft`}
+                          aria-label="Height, feet"
                           type="number"
                           inputMode="numeric"
                           min="4"
@@ -928,6 +946,7 @@ const SizeRecommenderModal = ({
                           className="no-spinner w-full border border-stone/25 bg-white px-3 py-2 font-sans text-[14px] text-charcoal placeholder:text-warm-gray focus:outline-none focus:border-charcoal"
                         />
                         <input
+                          aria-label="Height, inches"
                           type="number"
                           inputMode="numeric"
                           min="0"
