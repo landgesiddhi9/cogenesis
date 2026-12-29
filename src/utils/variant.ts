@@ -29,13 +29,16 @@ export function getFabricComposition(product: ShopifyProduct | null | undefined)
   }
 
   if (
+    categoryText.includes("linen single pocket") &&
+    !categoryText.includes("linen blend")
+  ) {
+    return "100% linen";
+  }
+
+  if (
     categoryText.includes("linen blend") ||
     categoryText.includes("lyocell")
   ) {
-    return "80% linen and 20% lyocell";
-  }
-
-  if (/\bshirts?\b/.test(categoryText)) {
     return "80% linen and 20% lyocell";
   }
 
